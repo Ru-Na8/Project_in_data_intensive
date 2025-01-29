@@ -1,41 +1,37 @@
-async function uploadStatus(file) {
-    let formData = new FormData();
-    formData.append("file", file);
+async function predictExpertScore(features) {
+    let data = { features: features };
 
-    let response = await fetch("http://127.0.0.1:5000/train", { // Corrected endpoint
+    let response = await fetch("http://127.0.0.1:5000/predict", {
         method: "POST",
-        body: formData
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
     });
 
-    let data = await response.json();
-    console.log("Status Response:", data);
+    let result = await response.json();
+    
+    document.getElementById("predictionResult").innerText = `Expert Score: ${result.expert_score}`;
 }
 
-async function handlePredict(file) {
-    let formData = new FormData();
-    formData.append("file", file);
 
-    let response = await fetch("http://127.0.0.1:5000/predict", { // Corrected endpoint
-        method: "POST",
-        body: formData
-    });
-
-    let data = await response.json();
-    console.log("Prediction Response:", data);
-}
-
-async function getMetrics() {
-    let response = await fetch("http://127.0.0.1:5000/getMetrics");
-    let data = await response.json();
-    console.log("Metrics:", data);
-}
-
-// Example HTML usage
-document.getElementById("uploadForm").addEventListener("submit", function(event) {
+// Handle form submission
+document.getElementById("predictForm").addEventListener("submit", function(event) {
     event.preventDefault();
-    let file = document.getElementById("fileInput").files[0];
-    if (file) {
-        uploadStatus(file);
-        handlePredict(file);
+
+    let inputText = document.getElementById("featuresInput").value.trim();
+
+    if (inputText === "") {
+        alert("Please enter some feature values.");
+        return;
     }
+
+    let features = inputText.split(",").map(value => parseFloat(value.trim())).filter(value => !isNaN(value));
+
+    if (features.length === 0) {
+        alert("Invalid input! Please enter valid numbers separated by commas.");
+        return;
+    }
+
+    predictExpertScore(features);
 });
