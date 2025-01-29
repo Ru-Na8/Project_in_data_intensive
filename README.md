@@ -1,4 +1,4 @@
-# Project In Data Intensive
+# 4DT907 Project in data intensive systems
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.lnu.se/fe222rh/Project_in_data_intensive.git
+git remote add origin https://gitlab.lnu.se/1dt901/student/cidmv-3/4dt907-project-in-data-intensive-systems.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.lnu.se/fe222rh/Project_in_data_intensive/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.lnu.se/1dt901/student/cidmv-3/4dt907-project-in-data-intensive-systems/-/settings/integrations)
 
 ## Collaborate with your team
 
