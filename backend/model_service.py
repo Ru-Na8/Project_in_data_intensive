@@ -2,8 +2,11 @@ import mlflow
 import mlflow.pyfunc
 
 class ModelService:
-    def __init__(self, models: dict):
+    def __init__(self, models: dict, mlflow_uri: str = None):
         """Initialize the service with a dictionary of model URIs."""
+        if mlflow_uri:
+            mlflow.set_tracking_uri(mlflow_uri)
+        
         self.models = models
         self.loaded_models = {}
 
