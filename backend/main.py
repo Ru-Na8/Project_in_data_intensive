@@ -5,8 +5,7 @@ import config
 def create_app():
     """Create and return the Flask app with dependencies injected."""
     models = {
-        "model1": config.MODEL_URI_1,  # Path to your first model
-        "model2": config.MODEL_URI_2,  # Path to your second model
+        "foo": config.MODEL_URI_1, 
     }
 
     mlflow_server_url = config.MLflow_URI 

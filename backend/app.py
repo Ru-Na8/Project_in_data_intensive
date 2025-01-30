@@ -28,7 +28,6 @@ class FlaskApp:
         if not model_name or not features:
             return jsonify({"status": "error", "message": "Model name or features missing"}), 400
 
-        # Call the model service to get the expert score prediction
         try:
             expert_score = self.model_service.predict(model_name, features)
         except Exception as e:
