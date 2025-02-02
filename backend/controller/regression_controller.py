@@ -21,6 +21,3 @@ class RegressionController:
             return {"expert_score": expert_score}
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
-
-    
-
