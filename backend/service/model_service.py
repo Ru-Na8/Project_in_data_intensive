@@ -9,12 +9,20 @@ class ModelService:
             mlflow.set_tracking_uri(mlflow_uri)
         
         self.models = models
-
+        self.loaded_models = {}  
+    
     def load_model(self, model_name: str):
-        """Load a specific model from MLflow."""
+        """Load a specific model from MLflow, or return the cached model if already loaded."""
+    
+        if model_name in self.loaded_models:
+            return self.loaded_models[model_name]
+        
         model_uri = self.models.get(model_name)
         if model_uri:
-            return mlflow.pyfunc.load_model(model_uri)
+            model = mlflow.pyfunc.load_model(model_uri)
+
+            self.loaded_models[model_name] = model
+            return model
         else:
             raise ValueError(f"Model '{model_name}' not found in available models")
     

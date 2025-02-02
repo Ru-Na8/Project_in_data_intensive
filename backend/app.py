@@ -1,40 +1,20 @@
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-from model_service import ModelService
+from fastapi import FastAPI
+from service.model_service import ModelService
+from controller.regression_controller import RegressionController
+import config
 
-class FlaskApp:
-    def __init__(self, model_service: ModelService):
-        """Initialize the Flask app with the injected model service."""
-        self.app = Flask(__name__)
-        CORS(self.app)
-        
-        self.model_service = model_service
-        self._setup_routes()
+app = FastAPI()
 
-    def _setup_routes(self):
-        """Setup the API routes."""
-        self.app.add_url_rule('/predict', 'predict_expert_score', self.predict_expert_score, methods=['POST'])
+models = {
+   "foo": config.MODEL_URI_1,
+}
 
-    def predict_expert_score(self):
-        """Handle the /predict route."""
-        data = request.get_json()
+mlflow_server_url = config.MLflow_URI
+model_service = ModelService(models=models, mlflow_uri=mlflow_server_url)
 
-        if not data:
-            return jsonify({"status": "error", "message": "No data provided"}), 400
+regression_controller = RegressionController(model_service=model_service)
+app.include_router(regression_controller.router)
 
-        model_name = data.get("model_name")
-        features = data.get("features")
-
-        if not model_name or not features:
-            return jsonify({"status": "error", "message": "Model name or features missing"}), 400
-
-        try:
-            expert_score = self.model_service.predict(model_name, features)
-        except Exception as e:
-            return jsonify({"status": "error", "message": f"Prediction failed: {str(e)}"}), 500
-        
-        return jsonify({"expert_score": expert_score})
-
-    def run(self, **kwargs):
-        """Run the Flask app."""
-        self.app.run(**kwargs)
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=5000)
