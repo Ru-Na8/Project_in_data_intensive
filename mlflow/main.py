@@ -1,16 +1,8 @@
-"""
-Main script to run the training pipeline
-"""
-
 import mlflow
 from config import Config
 from loader import DataLoader
 from preprocessor import DataPreprocessor
 from model import ModelTrainer
-from logger import get_logger
-
-logger = get_logger(__name__)
-
 
 def main():
     try:
@@ -25,11 +17,11 @@ def main():
 
         # Load data
         df = data_loader.load_data()
-        X, y = data_loader.split_features_target(df)
+        x, y = data_loader.split_features_target(df)
 
         # Preprocess data
-        processed_data = preprocessor.preprocess_data(X, y)
-        feature_names = preprocessor.get_feature_names(X)
+        processed_data = preprocessor.preprocess_data(x, y)
+        features = preprocessor.get_features(x)
 
         # Train and evaluate model
         with mlflow.start_run(run_name=Config.RUN_NAME):
@@ -42,16 +34,10 @@ def main():
                 processed_data['X_test'],
                 processed_data['y_test']
             )
-
-            # Log to MLflow
-            model_trainer.log_to_mlflow(metrics, feature_names)
-
-        logger.info("Training pipeline completed successfully")
-
+            model_trainer.log_to_mlflow(metrics, features)
     except Exception as e:
-        logger.error(f"Error in training pipeline: {str(e)}")
+        print(f"Error in training pipeline: {str(e)}")
         raise
-
 
 if __name__ == "__main__":
     main()
