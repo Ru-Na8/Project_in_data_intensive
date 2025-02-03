@@ -4,6 +4,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from typing import Dict
 
+"""
+Features are correlated, some are even identical - To be checked and removed.
+"""
+
 class DataPreprocessor:
     def __init__(self, config):
         self.config = config
