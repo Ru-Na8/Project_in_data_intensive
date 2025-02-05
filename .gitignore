@@ -6,3 +6,7 @@ lib64
 share
 .idea
 venv
+mlartifacts
+mlruns
+Scripts
+etc
