@@ -1,109 +1,158 @@
-# 4DT907 Project in data intensive systems
+# MLflow Model Registry Application
 
-# Setup Guide: Client-Server Application with MLflow Integration
+[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.8-00a393.svg)](https://fastapi.tiangolo.com/)
+[![Vue.js](https://img.shields.io/badge/vuejs-3.5.13-%2335495e.svg)](https://vuejs.org/)
+[![MLflow](https://img.shields.io/badge/MLflow-2.20.1-%23d9ead3.svg)](https://mlflow.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.13.1-339933.svg)](https://nodejs.org/)
+[![npm](https://img.shields.io/badge/npm-10.9.2-CB3837.svg)](https://www.npmjs.com/)
 
-This guide will walk you through setting up and running the full stack application consisting of:
-- Backend (Python/FastAPI)
-- Frontend (Vue.js)
-- MLflow Registry
+A full-stack application for making ML model predictions using models registered in MLflow, featuring a FastAPI backend and Vue.js frontend.
 
-## Prerequisites
+## 🚀 Quick Start
 
-Before starting, ensure you have the following installed:
-- Python (3.7 or later recommended. Tested on 3.11)
-- Node.js and npm
-- MLflow
+```bash
+# 1. Start MLflow Server
+mlflow server --host 127.0.0.1 --port 4800
 
-## 1. MLflow Setup
+# 2. Set up Backend
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 5000
 
-1. Start the MLflow server:
+# 3. Set up Frontend
+cd frontend
+npm install
+npm run preview
+```
+
+Visit:
+- Frontend: http://localhost:4173
+- Backend: http://localhost:5000
+- MLflow: http://127.0.0.1:4800
+
+## 📋 Requirements
+
+### Backend
+- Python 3.11
+- Key dependencies (all included in requirements.txt):
+  - FastAPI 0.115.8
+  - MLflow 2.20.1
+  - uvicorn 0.34.0
+  - httpx 0.28.1
+  - pytest 8.3.4
+  - python-multipart 0.0.20
+  - seaborn 0.13.2
+  - ipykernel 6.29.5
+  - pipdeptree 2.25.0
+  - setuptools 65.5.0
+
+### Frontend
+- Node.js 22.13.1 
+- npm 10.9.2 
+- Vue.js 3.5.13
+
+## 🔧 Detailed Setup
+
+### MLflow Configuration
+
+The MLflow server needs to be running before starting the application:
+
 ```bash
 mlflow server --host 127.0.0.1 --port 4800
 ```
 
-This will make MLflow available at `http://127.0.0.1:4800`
-
-## 2. Backend Setup
-
-1. Navigate to the backend directory:
-```bash
-cd /path/to/backend
-```
-
-2. Create and activate a Python virtual environment (recommended):
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
-```
-
-3. Install dependencies (includes MLflow):
-```bash
-pip install -r requirements.txt
-```
-
-Note: MLflow is included in requirements.txt, so you don't need to install it separately. This will handle both the MLflow client library and server components.
-
-4. Verify your config.py settings:
+Configuration in `config.py`:
 ```python
 MLflow_URI = "http://127.0.0.1:4800"
 MODEL_URI_1 = "models:/ChampionModel@expert_score_champion"
 ```
 
-5. Start the FastAPI server:
+### Backend Setup
+
+1. Create and activate virtual environment:
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 5000
-```
-
-The backend will be available at `http://localhost:5000`
-
-## 3. Frontend Setup
-
-1. Navigate to the frontend directory:
-```bash
-cd /path/to/frontend
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 ```
 
 2. Install dependencies:
 ```bash
+pip install -r requirements.txt
+```
+
+3. Start the FastAPI server:
+```bash
+uvicorn main:app --host 0.0.0.0 --port 5000
+```
+
+### Frontend Setup
+
+1. Install dependencies:
+```bash
+cd frontend
 npm install
 ```
 
-3. Start the development server:
+2. Start development server:
 ```bash
 npm run preview
 ```
 
-The frontend will be available at `http://localhost:4173`
+### Jupyter Notebook Integration
 
-## 4. Jupyter Notebook Configuration
-
-When working with Jupyter notebooks, ensure you set the MLflow tracking URI:
-
+Set MLflow tracking URI in your notebooks:
 ```python
 import mlflow
 mlflow.set_tracking_uri("http://127.0.0.1:4800")
 ```
 
-## Verification Steps
+## 🔍 Verification
 
-1. Verify MLflow is running by accessing `http://127.0.0.1:4800` in your browser
-2. Verify the backend is running by accessing `http://localhost:5000` in your browser
-3. Verify the frontend is running by accessing `http://localhost:4173` in your browser
+1. MLflow UI should be accessible at `http://127.0.0.1:4800`
+2. Backend API should be accessible at `http://localhost:5000`
+3. Frontend should be accessible at `http://localhost:4173`
 
-## Common Issues and Troubleshooting
+## 🛠 Troubleshooting
 
-1. Port Conflicts: Ensure no other services are running on ports 4800, 5000, or 4173
-2. MLflow Connection: If you can't connect to MLflow, verify the server is running and the URI is correctly set in both config.py and your notebooks
-3. Backend Dependencies: If you encounter import errors, verify all dependencies are installed via requirements.txt
-4. Frontend Build Issues: Clear npm cache and node_modules if you encounter build problems:
-```bash
-npm cache clean --force
-rm -rf node_modules
-npm install
-```
+### Common Issues
 
-## Notes
+1. **Port Conflicts**
+   - Ensure ports 4800, 5000, and 4173 are available
+   - Check for other services using these ports
 
-- Keep MLflow running throughout your development session
-- The backend must be running for the frontend to make API calls
-- Always verify the MLflow URI matches across all components (config.py and notebooks)
+2. **MLflow Connection Issues**
+   - Verify MLflow server is running
+   - Check URI configuration in `config.py`
+   - Ensure consistent URIs across all components
+
+3. **Backend Issues**
+   - Verify all dependencies are installed
+   - Check Python version compatibility
+   - Ensure virtual environment is activated
+
+4. **Frontend Issues**
+   - Clear npm cache if needed:
+     ```bash
+     npm cache clean --force
+     rm -rf node_modules
+     npm install
+     ```
+
+## 📝 Development Notes
+
+- Keep MLflow server running during development
+- Backend must be running for frontend functionality
+- Verify MLflow URI consistency across components
+
+## 🤝 Contributing
+
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
