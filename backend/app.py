@@ -1,18 +1,26 @@
 from fastapi import FastAPI
-from service.model_service import ModelService
+from service.linear_regression_service import LinearRegressionService
 from controller.regression_controller import RegressionController
 import config
+from fastapi.middleware.cors import CORSMiddleware
+
 
 app = FastAPI()
 
-models = {
-   "foo": config.MODEL_URI_1,
-}
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+model = config.MODEL_URI_1
 
 mlflow_server_url = config.MLflow_URI
-model_service = ModelService(models=models, mlflow_uri=mlflow_server_url)
+linear_regression_service = LinearRegressionService(model=model, mlflow_uri=mlflow_server_url)
 
-regression_controller = RegressionController(model_service=model_service)
+regression_controller = RegressionController(linear_regression_service=linear_regression_service)
 app.include_router(regression_controller.router)
 
 if __name__ == "__main__":

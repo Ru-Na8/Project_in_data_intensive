@@ -1,27 +1,28 @@
 <template>
   <div class="container">
-    <!-- Expert Score Prediction Section -->
     <section id="expert-score">
       <h2>Expert Score Prediction</h2>
-      <form @submit.prevent="submitFeature" class="prediction-form">
-        <!-- Single Feature Input -->
-        <div class="feature-input">
-          <label for="feature-input">Enter Feature Value:</label>
+      <form @submit.prevent="submitFile" class="prediction-form">
+        <div class="file-input">
+          <label for="csv-input">Upload CSV File:</label>
           <input
-            type="number"
-            step="any"
-            v-model="featureValue"
-            id="feature-input"
-            placeholder="Enter feature value"
+            type="file"
+            @change="handleFileUpload"
+            id="csv-input"
+            accept=".csv"
             required
           />
         </div>
-        <button type="submit">Get Expert Score</button>
+        <button type="submit" :disabled="!selectedFile">Get Expert Score</button>
       </form>
-      <!-- Result Display -->
-      <div class="result" v-if="score !== null || errorMessage">
-        <h3>Expert Score:</h3>
-        <p id="score">{{ score !== null ? score : '-' }}</p>
+
+      <div class="result" v-if="scores.length || errorMessage">
+        <h3>Expert Score(s)</h3>
+        <div class="scores-list">
+          <div v-for="(score, index) in scores" :key="index">
+            Prediction {{ index + 1 }}: {{ score }}
+          </div>
+        </div>
         <div id="error-message" v-if="errorMessage">{{ errorMessage }}</div>
       </div>
     </section>
@@ -29,43 +30,49 @@
 </template>
 
 <script>
-
 export default {
   data() {
     return {
-      featureValue: null,
-      score: null,
+      selectedFile: null,
+      scores: [],
       errorMessage: '',
     };
   },
   methods: {
-    submitFeature() {
-      // Reset state
+    handleFileUpload(event) {
+      this.selectedFile = event.target.files[0];
       this.errorMessage = '';
-      this.score = null;
-
-      // Validate input
-      if (this.featureValue === null || this.featureValue === '') {
-        this.errorMessage = 'Please enter a feature value.';
-        return;
-      }
-
-      // Convert input to a float
-      const floatValue = parseFloat(this.featureValue);
-
-      // Check if the conversion is valid
-      if (isNaN(floatValue)) {
-        this.errorMessage = 'Please enter a valid feature.';
-        return;
-      }
-
-      // Calculate score (testing to be replaced with api call)
-      this.score = this.calculateScore(floatValue);
+      this.scores = [];
     },
-    calculateScore(value) {
-      return value.toFixed(2);
-    },
-  },
+    async submitFile() {
+      try {
+        this.errorMessage = '';
+        this.scores = [];
+
+        if (!this.selectedFile) {
+          this.errorMessage = 'Please select a CSV file.';
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', this.selectedFile);
+
+        const response = await fetch('http://localhost:5000/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        this.scores = data.expert_scores;
+      } catch (error) {
+        this.errorMessage = `Error: ${error.message}`;
+      }
+    }
+  }
 };
 </script>
 
@@ -86,6 +93,10 @@ h2 {
   color: #1d1d1f;
 }
 
+.file-input {
+  margin-bottom: 20px;
+}
+
 label {
   font-size: 16px;
   font-weight: 500;
@@ -94,7 +105,7 @@ label {
   margin-bottom: 10px;
 }
 
-input[type="number"] {
+input[type="file"] {
   width: 100%;
   padding: 12px;
   border: 1px solid #d2d2d7;
@@ -102,12 +113,6 @@ input[type="number"] {
   font-size: 16px;
   margin-bottom: 20px;
   background-color: #fafafc;
-  transition: border-color 0.3s ease;
-}
-
-input[type="number"]:focus {
-  border-color: #007aff;
-  outline: none;
 }
 
 button {
@@ -122,8 +127,13 @@ button {
   transition: background-color 0.3s ease;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background-color: #0063cc;
+}
+
+button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
 }
 
 .result {
@@ -141,19 +151,19 @@ button:hover {
   margin-bottom: 10px;
 }
 
-.result p {
-  font-size: 18px;
+.scores-list {
+  font-size: 16px;
   color: #1d1d1f;
   margin-bottom: 20px;
+}
+
+.scores-list > div {
+  margin-bottom: 8px;
 }
 
 #error-message {
   color: #ff3b30;
   font-size: 16px;
   margin-top: 10px;
-}
-
-.feature-input {
-  margin-bottom: 20px;
 }
 </style>
