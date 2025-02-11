@@ -6,8 +6,17 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      // Set ExpertScore.vue as the home page for now
       component: () => import('@/views/ExpertScore.vue'),
+    },
+    {
+      path: '/expert-score',
+      name: 'expertScore',
+      component: () => import('@/views/ExpertScore.vue'),
+    },
+    {
+      path: '/weakest-link',
+      name: 'weakestLink',
+      component: () => import('@/views/WeakestLink.vue'),
     },
   ],
 });
