@@ -7,16 +7,6 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import classification_report, accuracy_score, precision_score, recall_score, f1_score
 from mlflow.tracking import MlflowClient
 
-# Set MLflow tracking URI
-mlflow.set_tracking_uri("http://localhost:4800")
-
-# Initialize MLflow experiment
-mlflow.set_experiment("Classification_Models_Comparison")
-
-# Prepare data (assuming data is already loaded)
-
-# Determine if the weakest link belongs to upper or lower body
-
 df_aimo = pd.read_csv("/home/jello/Study/DataIntense/Project_in_data_intensive/ML/Assignemnt3/AimoScore_WeakLink_big_scores.csv")  # Replace with your file path
 df_weaklink = pd.read_csv("/home/jello/Study/DataIntense/Project_in_data_intensive/ML/Assignemnt3/ScoreAndWeakLinks.csv")  # Replace with your file path
 df = df_aimo.merge(df_weaklink, on="ID")
@@ -83,7 +73,7 @@ print(X.head())
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 # Set MLflow tracking URI and experiment
-mlflow.set_tracking_uri("http://localhost:4800")
+mlflow.set_tracking_uri("http://212.85.84.91:4800")
 mlflow.set_experiment("Weakest_Link_Prediction")
 
 best_accuracy = 0.0
