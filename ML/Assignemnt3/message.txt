@@ -1,0 +1,105 @@
+```import mlflow
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, classification_report
+from sklearn.model_selection import train_test_split
+
+# Set MLflow tracking URI
+mlflow.set_tracking_uri("http://localhost:4800")
+
+# Initialize MLflow experiment
+mlflow.set_experiment("WeakestLink_Prediction")
+
+def preprocess_data(df):
+    # Drop unnecessary columns
+    columns_to_drop = ['ID', 'Date', 'SCORE', 'AimoScore', 'EstimatedScore', 
+                      'Weakest_Link_Region']
+    
+    # Keep only deviation measurements for features
+    X = df.drop(columns_to_drop + ['Weakest_Link'], axis=1)
+    
+    # Target variable
+    y = df['Weakest_Link']
+    
+    return X, y
+
+# Model configurations
+models = {
+    'LogisticRegression': LogisticRegression(
+        multi_class='multinomial',  # Better for mutually exclusive classes
+        solver='lbfgs',            # Good for multinomial
+        max_iter=1000,
+        n_jobs=-1
+    ),
+    'NaiveBayes': MultinomialNB()
+}
+
+# Assuming df is your loaded DataFrame
+X, y = preprocess_data(df)
+
+# Split the data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Scale the features
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+best_accuracy = 0
+champion_model = None
+
+# Train models
+for model_name, model in models.items():
+    with mlflow.start_run() as run:
+        try:
+            # Train model
+            model.fit(X_train_scaled, y_train)
+            y_pred = model.predict(X_test_scaled)
+            
+            # Get detailed metrics
+            accuracy = accuracy_score(y_test, y_pred)
+            class_report = classification_report(y_test, y_pred, output_dict=True)
+            
+            # Log parameters and metrics
+            mlflow.log_params({
+                'model': model_name,
+                **model.get_params()
+            })
+            
+            mlflow.log_metrics({
+                'accuracy': accuracy,
+                **{f"{class_}_f1": v['f1-score'] 
+                   for class_, v in class_report.items() 
+                   if class_ not in ['accuracy', 'macro avg', 'weighted avg']}
+            })
+            
+            # Log feature importance for LogisticRegression
+            if model_name == 'LogisticRegression':
+                feature_importance = pd.DataFrame({
+                    'feature': X_train.columns,
+                    'importance': np.mean(np.abs(model.coef_), axis=0)
+                })
+                feature_importance.sort_values('importance', ascending=False, inplace=True)
+                feature_importance.to_csv('feature_importance.csv')
+                mlflow.log_artifact('feature_importance.csv')
+            
+            # Log model
+            logged_model = mlflow.sklearn.log_model(model, "model")
+            
+            # Track best model
+            if accuracy > best_accuracy:
+                best_accuracy = accuracy
+                champion_model = logged_model
+                
+        except Exception as e:
+            print(f"Error training {model_name}: {e}")
+            continue
+
+# Register best model
+if champion_model and champion_model.run_id:
+    model_uri = f"runs:/{champion_model.run_id}/model"
+    champion_model = mlflow.register_model(model_uri, "WeakestLink_Predictor")
+    print(f"Champion model registered from run {champion_model.run_id} with accuracy: {best_accuracy}")```
