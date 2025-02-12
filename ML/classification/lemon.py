@@ -4,11 +4,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import classification_report, accuracy_score, precision_score, recall_score, f1_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 from mlflow.tracking import MlflowClient
 
-df_aimo = pd.read_csv("/home/jello/Study/DataIntense/Project_in_data_intensive/ML/Assignemnt3/AimoScore_WeakLink_big_scores.csv")  # Replace with your file path
-df_weaklink = pd.read_csv("/home/jello/Study/DataIntense/Project_in_data_intensive/ML/Assignemnt3/ScoreAndWeakLinks.csv")  # Replace with your file path
+df_aimo = pd.read_csv("ML/assignment3/AimoScore_WeakLink_big_scores.csv")  # Replace with your file path
+df_weaklink = pd.read_csv("ML/assignment3/ScoreAndWeakLinks.csv")  # Replace with your file path
 df = df_aimo.merge(df_weaklink, on="ID")
 
 # Define the 14 weak link columns (replace with actual column names from df_weaklink)
@@ -37,19 +37,6 @@ df_final = df.drop(columns=weak_link_cols)
 print(df_final.head())
 
 
-def merge_similar_classes(classes):
-    mapping = {}
-    for cls in classes:
-        # Remove 'Right' or 'Left' prefixes
-        cls_stripped = cls.replace('Right', '').replace('Left', '')
-        if cls_stripped not in mapping:
-            mapping[cls] = cls_stripped
-    return mapping
-
-
-
-
-
 # Save the df_final DataFrame to a new CSV file
 df_final.to_csv("processed_weakest_link_data.csv", index=False)
 data = pd.read_csv('processed_weakest_link_data.csv')
@@ -59,9 +46,6 @@ newData
 
 y = newData['Weakest_Link']  # Categorical target column
 
-unique_classes = y.unique()
-class_mapping = merge_similar_classes(unique_classes)
-y = y.replace(class_mapping)
 
 X = newData.iloc[:, 0:40]
 
