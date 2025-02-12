@@ -20,11 +20,15 @@ install-dependencies:
     # Install Python dependencies
     - python -m pip install --upgrade pip
     - pip install -r backend/requirements.txt
+    - pip install pip-audit
+    - pip-audit
     # Install Node.js and npm
     - curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
     - apt-get install -y nodejs
     # Install frontend dependencies
     - cd frontend && npm install
+    - npm audit --audit-level=high || echo "Security issues detected"
+
   artifacts:
     paths:
       - backend/
