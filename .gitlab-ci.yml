@@ -2,7 +2,7 @@ image: python:3.13.2
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
-  NODE_VERSION: "22.14.0"
+  NODE_VERSION: "20"
 
 cache:
   paths:
@@ -23,7 +23,7 @@ install-dependencies:
     - pip install pip-audit
     - pip-audit
     # Install Node.js and npm
-    - curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | sudo -E bash -
     - apt-get install -y nodejs
     # Install frontend dependencies
     - cd frontend && npm install
