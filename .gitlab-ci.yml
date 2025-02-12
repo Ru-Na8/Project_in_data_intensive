@@ -1,0 +1,61 @@
+image: python:3.9
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
+  NODE_VERSION: "18"
+
+cache:
+  paths:
+    - .pip-cache/
+    - frontend/node_modules/
+    
+stages:
+  - setup
+  - build
+  - deploy
+
+install-dependencies:
+  stage: setup
+  script:
+    # Install Python dependencies
+    - python -m pip install --upgrade pip
+    - pip install -r backend/requirements.txt
+    # Install Node.js and npm
+    - curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get install -y nodejs
+    # Install frontend dependencies
+    - cd frontend && npm install
+  artifacts:
+    paths:
+      - backend/
+      - frontend/
+    expire_in: 1 hour
+
+build-frontend:
+  stage: build
+  script:
+    - cd frontend
+    - npm run build
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 1 hour
+  dependencies:
+    - install-dependencies
+
+deploy:
+  stage: deploy
+  script:
+    # Start MLflow server
+    - mlflow server --port 4800 --daemon
+    # Start backend
+    - python backend/app.py &
+    # Start frontend
+    - cd frontend && npm run preview
+  environment:
+    name: production
+    url: http://$CI_SERVER_HOST:4800
+  dependencies:
+    - build-frontend
+  only:
+    - mlflow
