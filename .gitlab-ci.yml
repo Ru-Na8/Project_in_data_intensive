@@ -1,8 +1,8 @@
-image: python:3.9
+image: python:3.13.2
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
-  NODE_VERSION: "18"
+  NODE_VERSION: "22.14.0"
 
 cache:
   paths:
