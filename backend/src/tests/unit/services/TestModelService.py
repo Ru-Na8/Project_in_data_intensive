@@ -45,7 +45,7 @@ class TestModelService:
         monkeypatch.setattr(mlflow.pyfunc, "load_model", lambda uri: mock_model)
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
         service.get_prediction("dummy_input")
-        assert mock_model.predict.call_args == (("dummy_input",), {})
+        mock_model.predict.assert_called_once_with("dummy_input")
 
     def test_should_load_model_only_once_when_get_prediction_called_multiple_times(
         self, monkeypatch
@@ -67,38 +67,49 @@ class TestModelService:
         service.get_prediction("input2")
         assert call_count == 1
 
-    def test_should_return_none_when_value_error_raised_during_prediction(self, monkeypatch):
+    def test_should_raise_value_error_when_value_error_raised_during_prediction(self, monkeypatch):
         mock_model = MagicMock()
         mock_model.predict.side_effect = ValueError("Feature mismatch")
         monkeypatch.setattr(mlflow.pyfunc, "load_model", lambda uri: mock_model)
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
-        result = service.get_prediction("dummy_input")
-        assert result is None
+
+        with pytest.raises(ValueError, match="Feature mismatch"):
+            service.get_prediction("dummy_input")
 
     def test_should_log_error_when_value_error_raised_during_prediction(self, monkeypatch, caplog):
         mock_model = MagicMock()
         mock_model.predict.side_effect = ValueError("Feature mismatch")
         monkeypatch.setattr(mlflow.pyfunc, "load_model", lambda uri: mock_model)
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
-        service.get_prediction("dummy_input")
+
+        with pytest.raises(ValueError):
+            service.get_prediction("dummy_input")
+
         log_messages = [record.message for record in caplog.records]
         assert any(
-            "Prediction Error. Feature Names Missmatch" in message for message in log_messages
+            "Prediction Error. Feature Names Mismatch: Feature mismatch" in message
+            for message in log_messages
         )
 
-    def test_should_return_none_when_exception_raised_during_prediction(self, monkeypatch):
+    def test_should_raise_exception_when_exception_raised_during_prediction(self, monkeypatch):
         mock_model = MagicMock()
         mock_model.predict.side_effect = Exception("Generic error")
         monkeypatch.setattr(mlflow.pyfunc, "load_model", lambda uri: mock_model)
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
-        result = service.get_prediction("dummy_input")
-        assert result is None
+
+        with pytest.raises(Exception, match="Generic error"):
+            service.get_prediction("dummy_input")
 
     def test_should_log_error_when_exception_raised_during_prediction(self, monkeypatch, caplog):
         mock_model = MagicMock()
         mock_model.predict.side_effect = Exception("Generic error")
         monkeypatch.setattr(mlflow.pyfunc, "load_model", lambda uri: mock_model)
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
-        service.get_prediction("dummy_input")
+
+        with pytest.raises(Exception):
+            service.get_prediction("dummy_input")
+
         log_messages = [record.message for record in caplog.records]
-        assert any("Unexpected Prediction Error" in message for message in log_messages)
+        assert any(
+            "Prediction Error: Generic error" in message for message in log_messages
+        )

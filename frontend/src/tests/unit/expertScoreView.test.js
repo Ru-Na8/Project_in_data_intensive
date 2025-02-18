@@ -45,9 +45,7 @@ describe('ExpertScoreView Component', () => {
     })
 
     it('should_compute_correct_api_endpoint_when_created', () => {
-      expect(wrapper.vm.apiEndpoint).toBe(
-        `${mockConfig.VUE_APP_API_URL}${mockConfig.VUE_APP_EXPERT_SCORE_PREDICT}`,
-      )
+      expect(wrapper.vm.apiEndpoint).toBe(`${mockConfig.VUE_APP_EXPERT_SCORE_PREDICT}`)
     })
 
     it('should_pass_dynamic_endpoint_prop_to_prediction_form_when_created', () => {

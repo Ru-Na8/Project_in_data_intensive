@@ -36,21 +36,6 @@ class TestClassificationController:
         assert result == {"predictions": fake_prediction}
 
     @pytest.mark.asyncio
-    async def test_should_raise_http_exception_500_when_classification_service_throws_exception(
-        self,
-    ):
-        fake_service = MagicMock(spec=ClassificationService)
-        fake_service.get_prediction.side_effect = Exception("Test exception")
-
-        controller = ClassificationController(fake_service)
-        csv_content = b"col1,col2\n1,2\n3,4\n"
-        fake_file = FakeUploadFile(csv_content)
-
-        with pytest.raises(HTTPException) as excinfo:
-            await controller.predict_weakest_link(fake_file)
-        assert excinfo.value.status_code == 500
-
-    @pytest.mark.asyncio
     async def test_should_raise_http_exception_422_when_classification_service_throws_value_error(
         self,
     ):

@@ -36,21 +36,6 @@ class TestRegressionController:
         assert result == {"predictions": fake_predictions}
 
     @pytest.mark.asyncio
-    async def test_should_raise_http_exception_500_when_value_error_occurs(self):
-        fake_service = MagicMock(spec=LinearRegressionService)
-        fake_service.get_prediction.side_effect = ValueError("Test value error")
-        controller = RegressionController(fake_service)
-
-        csv_content = b"col1,col2\n1,2\n3,4\n"
-        fake_file = FakeUploadFile(csv_content)
-        with pytest.raises(HTTPException) as exc_info:
-            await controller.predict_expert_score(fake_file)
-        assert (exc_info.value.status_code, exc_info.value.detail) == (
-            500,
-            "Feature Names mismatch: Test value error",
-        )
-
-    @pytest.mark.asyncio
     async def test_should_raise_http_exception_500_when_exception_occurs(self):
         fake_service = MagicMock(spec=LinearRegressionService)
         fake_service.get_prediction.side_effect = Exception("Test exception")

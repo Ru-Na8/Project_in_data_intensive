@@ -2,7 +2,6 @@ import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import pluginVitest from '@vitest/eslint-plugin'
 import pluginPlaywright from 'eslint-plugin-playwright'
-import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 import pluginUnicorn from 'eslint-plugin-unicorn'
 
 export default [
@@ -32,7 +31,7 @@ export default [
         { ignores: ['/^router-/', '/^i-/'] },
       ],
 
-      // Variable/function naming 
+      // Variable/function naming
       camelcase: [
         'error',
         {
@@ -83,6 +82,4 @@ export default [
     },
   },
 
-  // Formatting
-  skipFormatting,
 ]
