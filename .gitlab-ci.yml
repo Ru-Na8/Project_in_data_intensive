@@ -26,6 +26,7 @@ install-backend-dependencies:
     - source $VENV_DIR/bin/activate
     # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
+    - cd backend
     - pip install ".[dev]"  # Install main and dev dependencies
     - pip install pip-audit
     - pip-audit
@@ -38,7 +39,8 @@ install-frontend-dependencies:
   stage: setup
   script:
     # Install Node.js and npm (only if not already installed)
-    - if ! command -v node &> /dev/null; then
+    - |
+      if ! command -v node &> /dev/null; then
         curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
         apt-get install -y nodejs
       fi
