@@ -1,12 +1,13 @@
 import logging
+
 from fastapi import FastAPI
-from services.LinearRegressionService import LinearRegressionService
-from controllers.RegressionController import RegressionController
-from services.ClassificationService import ClassificationService
-from controllers.ClassificationController import ClassificationController
-import config
 from fastapi.middleware.cors import CORSMiddleware
 
+import config
+from controllers.ClassificationController import ClassificationController
+from controllers.RegressionController import RegressionController
+from services.ClassificationService import ClassificationService
+from services.LinearRegressionService import LinearRegressionService
 
 logging.basicConfig(
     level=logging.INFO,

@@ -22,35 +22,67 @@ dev = [
     "mlflow==2.20.2",
     "python-multipart==0.0.20",
     "uvicorn==0.34.0",
-    "black==25.1.0",
-    "flake8==7.1.0",
-    "flake8-pep3101==2.1.0",
-    "flake8-pyi==24.9.0",
+    "ruff==0.9.6",
     "mypy==1.15.0",
     "pip-tools==7.4.1",
     "pandas-stubs==2.2.3.241126",
     "types-requests==2.32.0.20241016",
     "pytest==8.3.4",
     "pytest-html==4.1.1",
-    "pytest-asyncio== 0.25.3",
+    "pytest-asyncio==0.25.3",
 ]
 
-[tool.black]
-line-length = 88
-target-version = ['py313']
-include = 'src/.*\.pyi?$'  
+[tool.ruff]
+# Linting settings
+line-length = 100  
+select = [
+    "E",  # Pycodestyle errors
+    "F",  # Pyflakes
+    "B",  # flake8-bugbear
+    "I",  # isort (import sorting)
+    "UP", # pyupgrade (code modernization)
+    "ANN", # flake8-annotations
+    "BLE", # flake8-blind-except
+    "C",  # flake8-comprehensions
+    "N",  # pep8-naming
+    "W",  # Pycodestyle warnings
+]
+ignore = [
+    "E203",  # Ignore whitespace before ':' (matches Black's behavior)
+    "N999",
+]
+exclude = [
+    "tests/",  # Exclude the tests directory
+    "src/tests/",  # If tests are inside src/
+    "build/",
+    "dist/",
+    ".git/",
+    ".mypy_cache/",
+    ".tox/",
+    ".venv/",
+    "_build/",
+]
+target-version = "py313"  
 
-[tool.flake8]
-max-line-length = 88
-extend-ignore = "E203"
-select = "ANN,B,BLE,C,E,F,N,W"
-enable-extensions = "N806,N813"
-paths = ["src/"] 
+[tool.ruff.lint.pep8-naming]
+ignore-names = [
+    "^[A-Z][a-zA-Z0-9]*$",
+]
 
 [tool.mypy]
 strict = true
 disallow_untyped_defs = true
-files = ["src/"]  
+files = ["src/"]
+exclude = [
+    "tests/",
+    ".git/",
+    ".mypy_cache/",
+    ".tox/",
+    ".venv/",
+    "_build/",
+    "build/",
+    "dist/",
+]
 
 [tool.pytest.ini_options]
 python_files = ["test*.py", "Test*.py"]

@@ -1,6 +1,7 @@
 import os
 from datetime import datetime
 
+
 def pytest_configure(config):
     reports_dir = "reports"
     os.makedirs(reports_dir, exist_ok=True)

@@ -1,7 +1,9 @@
-import pytest
-import mlflow
 from unittest.mock import MagicMock
-from services.ModelService import ModelService 
+
+import mlflow
+import pytest
+
+from services.ModelService import ModelService
 
 
 class TestModelService:
@@ -45,7 +47,9 @@ class TestModelService:
         service.get_prediction("dummy_input")
         assert mock_model.predict.call_args == (("dummy_input",), {})
 
-    def test_should_load_model_only_once_when_get_prediction_called_multiple_times(self, monkeypatch):
+    def test_should_load_model_only_once_when_get_prediction_called_multiple_times(
+        self, monkeypatch
+    ):
         call_count = 0
 
         def fake_load_model(uri):
@@ -78,7 +82,9 @@ class TestModelService:
         service = ModelService("dummy_model_uri", "http://mlflow", "TestService")
         service.get_prediction("dummy_input")
         log_messages = [record.message for record in caplog.records]
-        assert any("Prediction Error. Feature Names Missmatch" in message for message in log_messages)
+        assert any(
+            "Prediction Error. Feature Names Missmatch" in message for message in log_messages
+        )
 
     def test_should_return_none_when_exception_raised_during_prediction(self, monkeypatch):
         mock_model = MagicMock()

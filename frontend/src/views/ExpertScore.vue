@@ -18,7 +18,7 @@ export default {
   },
   data() {
     return {
-      apiEndpoint: `${config.VUE_APP_API_URL}${config.VUE_APP_EXPERT_SCORE_PREDICT}`,
+      apiEndpoint: `${config.VUE_APP_EXPERT_SCORE_PREDICT}`,
     }
   },
 }

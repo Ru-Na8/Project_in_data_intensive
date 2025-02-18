@@ -1,8 +1,7 @@
-import pytest
-import pandas as pd
-from io import BytesIO
-from fastapi import HTTPException
 from unittest.mock import MagicMock
+
+import pytest
+from fastapi import HTTPException
 
 from controllers.RegressionController import RegressionController
 from services.LinearRegressionService import LinearRegressionService
@@ -60,7 +59,7 @@ class TestRegressionController:
         fake_file = FakeUploadFile(csv_content)
         with pytest.raises(HTTPException) as exc_info:
             await controller.predict_expert_score(fake_file)
-            
+
         assert (exc_info.value.status_code, exc_info.value.detail) == (
             500,
             "Prediction failed: Test exception",

@@ -1,7 +1,9 @@
 import logging
-from typing import Optional, Any
+
 import mlflow
 import mlflow.pyfunc
+import numpy as np
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -16,13 +18,13 @@ class ModelService:
 
             mlflow.set_tracking_uri(mlflow_uri)
             self.model_uri = model_uri
-            self.loaded_model: Optional[Any] = None
+            self.loaded_model: mlflow.pyfunc.PyFuncModel | None = None
             logger.info(f"{service_name} Initialization successful")
         except Exception as e:
             logger.error(f"Error Initializing {service_name}: {str(e)}", exc_info=True)
             raise
 
-    def __load_model(self) -> Any:
+    def __load_model(self) -> mlflow.pyfunc.PyFuncModel:
         if self.loaded_model:
             return self.loaded_model
 
@@ -34,14 +36,16 @@ class ModelService:
             logger.error(f"Error loading Model: {str(e)}", exc_info=True)
             raise
 
-    def get_prediction(self, input_data: Any) -> Any:
+    def get_prediction(self, input_data: pd.DataFrame | np.ndarray) -> list:
         model = self.__load_model()
         try:
             prediction = model.predict(input_data)
             return prediction.tolist()
         except ValueError as e:
             logger.error(
-                f"Prediction Error. Feature Names Missmatch: {str(e)}", exc_info=True
+                f"Prediction Error. Feature Names Mismatch: {str(e)}", exc_info=True
             )
+            raise
         except Exception as e:
-            logger.error(f"Unexpected Prediction Error: {str(e)}", exc_info=True)
+            logger.error(f"Prediction Error: {str(e)}", exc_info=True)
+            raise

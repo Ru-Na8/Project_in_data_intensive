@@ -1,8 +1,7 @@
-import pytest
-import pandas as pd
-from io import BytesIO
-from fastapi import HTTPException
 from unittest.mock import MagicMock
+
+import pytest
+from fastapi import HTTPException
 
 from controllers.ClassificationController import ClassificationController
 from services.ClassificationService import ClassificationService
@@ -37,7 +36,9 @@ class TestClassificationController:
         assert result == {"predictions": fake_prediction}
 
     @pytest.mark.asyncio
-    async def test_should_raise_http_exception_500_when_classification_service_throws_exception(self):
+    async def test_should_raise_http_exception_500_when_classification_service_throws_exception(
+        self,
+    ):
         fake_service = MagicMock(spec=ClassificationService)
         fake_service.get_prediction.side_effect = Exception("Test exception")
 
@@ -50,7 +51,9 @@ class TestClassificationController:
         assert excinfo.value.status_code == 500
 
     @pytest.mark.asyncio
-    async def test_should_raise_http_exception_422_when_classification_service_throws_value_error(self):
+    async def test_should_raise_http_exception_422_when_classification_service_throws_value_error(
+        self,
+    ):
         fake_service = MagicMock(spec=ClassificationService)
         fake_service.get_prediction.side_effect = ValueError("Test value error")
 
