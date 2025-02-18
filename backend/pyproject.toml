@@ -18,6 +18,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    "fastapi==0.115.8",
+    "mlflow==2.20.2",
+    "python-multipart==0.0.20",
+    "uvicorn==0.34.0",
     "black==25.1.0",
     "flake8==7.1.0",
     "flake8-pep3101==2.1.0",
