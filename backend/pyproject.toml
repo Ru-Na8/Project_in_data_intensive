@@ -50,6 +50,7 @@ select = [
 ignore = [
     "E203",  # Ignore whitespace before ':' (matches Black's behavior)
     "N999",
+    "ANN401",
 ]
 exclude = [
     "tests/",  # Exclude the tests directory
