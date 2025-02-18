@@ -11,29 +11,67 @@ cache:
 
 stages:
   - setup
+  - lint
+  - test
   - build
   - deploy
 
 install-dependencies:
   stage: setup
   script:
-    # Install Python dependencies
+    # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
-    - pip install -r backend/requirements.txt
+    - cd backend
+    - pip install ".[dev]"  
     - pip install pip-audit
     - pip-audit
     # Install Node.js and npm
     - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
     - apt-get install -y nodejs
     # Install frontend dependencies
-    - cd frontend && npm install
+    - cd ../frontend && npm install
     - npm audit --audit-level=high || echo "Security issues detected"
-
   artifacts:
     paths:
       - backend/
       - frontend/
     expire_in: 1 hour
+
+backend-lint:
+  stage: lint
+  script:
+    - python -m pip install --upgrade pip
+    - cd backend
+    - pip install ".[dev]"
+    - ruff check src --fix 
+    - mypy src  
+
+frontend-lint:
+  stage: lint
+  script:
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get install -y nodejs
+    - cd frontend
+    - npm install
+    - npm run lint:fix
+    - npm run format
+
+backend-test:
+  stage: test
+  script:
+    - python -m pip install --upgrade pip
+    - cd backend
+    - pip install ".[dev]"
+    - pytest src/tests
+
+frontend-test:
+  stage: test
+  script:
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get install -y nodejs
+    - cd frontend
+    - npm install
+    - npm run test:unit
 
 build-frontend:
   stage: build
@@ -55,7 +93,7 @@ deploy:
     # Start MLflow server
     - mlflow server --port 4800 --daemon
     # Start backend
-    - python backend/app.py &
+    - cd backend && python app.py &
     # Start frontend
     - cd frontend && npm run preview
   environment:
