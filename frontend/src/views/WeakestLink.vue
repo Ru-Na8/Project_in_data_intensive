@@ -9,17 +9,17 @@
 </template>
 
 <script>
-import PredictionForm from '../components/prediction-form.vue';
-import config from '../config.js';
+import PredictionForm from '../components/PredictionForm.vue'
+import config from '../config.js'
 
 export default {
   components: {
-    PredictionForm
+    PredictionForm,
   },
   computed: {
     computedEndpoint() {
-      return `${config.VUE_APP_API_URL}${config.VUE_APP_WEAKEST_LINK_PREDICT}`;
-    }
-  }
-};
+      return `${config.VUE_APP_WEAKEST_LINK_PREDICT}`
+    },
+  },
+}
 </script>

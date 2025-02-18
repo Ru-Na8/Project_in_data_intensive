@@ -8,11 +8,14 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
+    "coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "lint": "eslint . --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "axios": "^1.7.9",
     "pinia": "^2.3.1",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
@@ -24,8 +27,11 @@
     "@vitest/eslint-plugin": "1.1.25",
     "@vue/eslint-config-prettier": "^10.1.0",
     "@vue/test-utils": "^2.4.6",
+    "axios-mock-adapter": "^2.1.0",
     "eslint": "^9.18.0",
+    "eslint-plugin-jsonc": "^2.19.1",
     "eslint-plugin-playwright": "^2.1.0",
+    "eslint-plugin-unicorn": "^56.0.1",
     "eslint-plugin-vue": "^9.32.0",
     "jsdom": "^26.0.0",
     "prettier": "^3.4.2",
@@ -36,6 +42,6 @@
   "description": "This template should help get you started developing with Vue 3 in Vite.",
   "main": "eslint.config.js",
   "keywords": [],
-  "author": "",
+  "author": "M G",
   "license": "ISC"
 }
