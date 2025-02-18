@@ -9,17 +9,17 @@
 </template>
 
 <script>
-import PredictionForm from '../components/prediction-form.vue';
-import config from '../config.js';
+import PredictionForm from '../components/PredictionForm.vue'
+import config from '../config.js'
 
 export default {
   components: {
-    PredictionForm
+    PredictionForm,
   },
   data() {
     return {
-      apiEndpoint: `${config.VUE_APP_API_URL}${config.VUE_APP_EXPERT_SCORE_PREDICT}`
-    };
-  }
-};
+      apiEndpoint: `${config.VUE_APP_API_URL}${config.VUE_APP_EXPERT_SCORE_PREDICT}`,
+    }
+  },
+}
 </script>

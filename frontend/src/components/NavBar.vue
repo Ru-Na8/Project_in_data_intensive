@@ -7,12 +7,14 @@
       <router-link
         :to="{ name: 'expertScore' }"
         :class="{ active: view === 'ExpertScore' }"
+        data-testid="expert-score-link"
       >
         Expert Score
       </router-link>
       <router-link
         :to="{ name: 'weakestLink' }"
         :class="{ active: view === 'WeakestLink' }"
+        data-testid="weakest-link-link"
       >
         Weakest Link
       </router-link>
@@ -25,15 +27,15 @@ export default {
   data() {
     return {
       view: 'ExpertScore', // Default view on load
-    };
+    }
   },
   methods: {
     toggleView() {
       // Switch between ExpertScore and WeakestLink on click
-      this.view = this.view === 'ExpertScore' ? 'WeakestLink' : 'ExpertScore';
+      this.view = this.view === 'ExpertScore' ? 'WeakestLink' : 'ExpertScore'
     },
   },
-};
+}
 </script>
 
 <style scoped>
@@ -57,7 +59,6 @@ export default {
   gap: 88px;
 }
 
-
 .navbar__links a {
   color: #333336;
   text-decoration: none;
@@ -65,7 +66,7 @@ export default {
   font-size: 12px;
   line-height: 1;
   font-weight: 600;
-  letter-spacing: .007em;
+  letter-spacing: 0.007em;
 }
 
 .navbar__links a.active {
@@ -74,6 +75,6 @@ export default {
 }
 
 .navbar__links a:hover {
-  color: #1d1d1f
+  color: #1d1d1f;
 }
 </style>
