@@ -3,7 +3,7 @@ image: python:3.13.2
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
   NODE_VERSION: "20"
-  VENV_DIR: "$CI_PROJECT_DIR/backend/.venv"  
+  VENV_DIR: "$CI_PROJECT_DIR/backend/.venv"  # Path to the virtual environment
 
 cache:
   key: "$CI_COMMIT_REF_SLUG"
@@ -26,7 +26,6 @@ install-backend-dependencies:
     - source $VENV_DIR/bin/activate
     # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
-    - cd backend
     - pip install ".[dev]"  # Install main and dev dependencies
     - pip install pip-audit
     - pip-audit
@@ -38,12 +37,9 @@ install-backend-dependencies:
 install-frontend-dependencies:
   stage: setup
   script:
-    # Install Node.js and npm (only if not already installed)
-    - |
-      if ! command -v node &> /dev/null; then
-        curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
-        apt-get install -y nodejs
-      fi
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     # Install frontend dependencies
     - cd frontend
     - npm install
@@ -108,7 +104,7 @@ deploy:
     - mlflow server --port 4800 --daemon
     # Start backend
     - source $VENV_DIR/bin/activate
-    - cd backend/src && python app.py &
+    - cd backend && python app.py &
     # Start frontend
     - cd frontend && npm run preview
   environment:
