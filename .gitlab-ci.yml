@@ -24,6 +24,8 @@ install-backend-dependencies:
     # Set up Python virtual environment
     - python -m venv $VENV_DIR
     - source $VENV_DIR/bin/activate
+    # Navigate to the backend directory
+    - cd backend
     # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
     - pip install ".[dev]"  # Install main and dev dependencies
