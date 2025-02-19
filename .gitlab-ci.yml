@@ -64,6 +64,10 @@ backend-lint:
 frontend-lint:
   stage: lint
   script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Run linting commands
     - cd frontend
     - npm run lint:fix
     - npm run format
@@ -82,6 +86,10 @@ backend-test:
 frontend-test:
   stage: test
   script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Run frontend tests
     - cd frontend
     - npm run test:unit
   dependencies:
@@ -90,6 +98,10 @@ frontend-test:
 build-frontend:
   stage: build
   script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Build frontend
     - cd frontend
     - npm run build
   artifacts:
@@ -102,6 +114,9 @@ build-frontend:
 deploy:
   stage: deploy
   script:
+    # Install Node.js and npm for frontend preview
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     # Start MLflow server
     - mlflow server --port 4800 --daemon
     # Start backend
