@@ -2,5 +2,5 @@
 
 bin/mlflow server --port 4800 &
 
-bin/python3 backend/app.py &
+bin/python3 backend/src/app.py &
 
