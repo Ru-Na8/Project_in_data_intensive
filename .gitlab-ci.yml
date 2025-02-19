@@ -3,13 +3,13 @@ image: python:3.13.2
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
   NODE_VERSION: "20"
-  VENV_DIR: "$CI_PROJECT_DIR/backend/.venv"  # Path to the virtual environment
+  VENV_DIR: "$CI_PROJECT_DIR/backend/.venv"
 
 cache:
   key: "$CI_COMMIT_REF_SLUG"
   paths:
-    - $VENV_DIR/lib/python3.13/site-packages/  # Cache Python dependencies
-    - frontend/node_modules/  # Cache Node.js dependencies
+    - $VENV_DIR/lib/python3.13/site-packages/
+    - frontend/node_modules/
 
 stages:
   - setup
@@ -21,12 +21,11 @@ stages:
 install-backend-dependencies:
   stage: setup
   script:
-    # Set up Python virtual environment
     - python -m venv $VENV_DIR
     - source $VENV_DIR/bin/activate
-    # Install Python dependencies from pyproject.toml
+    - cd backend
     - python -m pip install --upgrade pip
-    - pip install ".[dev]"  # Install main and dev dependencies
+    - pip install ".[dev]"  # Installs Ruff and other dev dependencies
     - pip install pip-audit
     - pip-audit
   artifacts:
@@ -37,10 +36,8 @@ install-backend-dependencies:
 install-frontend-dependencies:
   stage: setup
   script:
-    # Install Node.js and npm
     - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
     - apt-get update && apt-get install -y nodejs
-    # Install frontend dependencies
     - cd frontend
     - npm install
     - npm audit --audit-level=high || echo "Security issues detected"
@@ -54,14 +51,16 @@ backend-lint:
   script:
     - source $VENV_DIR/bin/activate
     - cd backend
-    - ruff check src --fix  # Linting with auto-fix
-    - mypy src  # Type checking
+    - ruff check src --fix  # Now works (Ruff is installed)
+    - mypy src
   dependencies:
     - install-backend-dependencies
 
 frontend-lint:
   stage: lint
   script:
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     - cd frontend
     - npm run lint:fix
     - npm run format
@@ -80,6 +79,8 @@ backend-test:
 frontend-test:
   stage: test
   script:
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     - cd frontend
     - npm run test:unit
   dependencies:
@@ -88,6 +89,8 @@ frontend-test:
 build-frontend:
   stage: build
   script:
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     - cd frontend
     - npm run build
   artifacts:
@@ -100,12 +103,9 @@ build-frontend:
 deploy:
   stage: deploy
   script:
-    # Start MLflow server
     - mlflow server --port 4800 --daemon
-    # Start backend
     - source $VENV_DIR/bin/activate
     - cd backend && python app.py &
-    # Start frontend
     - cd frontend && npm run preview
   environment:
     name: production
