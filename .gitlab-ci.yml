@@ -26,12 +26,14 @@ install-backend-dependencies:
     - source $VENV_DIR/bin/activate
     # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
+    - cd backend
     - pip install ".[dev]"  # Install main and dev dependencies
     - pip install pip-audit
     - pip-audit
   artifacts:
     paths:
       - $VENV_DIR/
+      - backend/
     expire_in: 1 hour
 
 install-frontend-dependencies:
