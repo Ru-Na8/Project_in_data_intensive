@@ -1,93 +1,169 @@
-# 4DT907 Project in data intensive systems
+# MLflow Model Registry Application
 
+[![Python](https://img.shields.io/badge/python-3.13.2-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.8-00a393.svg)](https://fastapi.tiangolo.com/)
+[![Vue.js](https://img.shields.io/badge/vuejs-3.5.13-%2335495e.svg)](https://vuejs.org/)
+[![MLflow](https://img.shields.io/badge/MLflow-2.20.1-%23d9ead3.svg)](https://mlflow.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.13.1-339933.svg)](https://nodejs.org/)
+[![npm](https://img.shields.io/badge/npm-10.9.2-CB3837.svg)](https://www.npmjs.com/)
 
+A full-stack application for making ML model predictions using models registered in MLflow, featuring a FastAPI backend and Vue.js frontend.
 
-## Getting started
+> **Note:** For an in-depth explanation of our system architecture, coding conventions, testing strategies, API design, security practices, and development workflow, please refer to our GitLab Wiki:  
+> [Design-and-Coding-Rules-Summary](Design-and-Coding-Rules-Summary)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## 🚀 Quick Start
 
-## Add your files
+```bash
+# 1. Start MLflow Server
+mlflow server --host 127.0.0.1 --port 4800
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+# 2. Set up Backend
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install ".[dev]"
+uvicorn main:app --host 0.0.0.0 --port 5000
 
+# 3. Set up Frontend
+cd frontend
+npm install
+npm run build
+npm run preview or npm run dev
 ```
-cd existing_repo
-git remote add origin https://gitlab.lnu.se/1dt901/student/cidmv-3/4dt907-project-in-data-intensive-systems.git
-git branch -M main
-git push -uf origin main
+
+Visit:
+- **Frontend:** [http://localhost:4173](http://localhost:4173)
+- **Backend:** [http://localhost:5000](http://localhost:5000)
+- **MLflow UI:** [http://127.0.0.1:4800](http://127.0.0.1:4800)
+
+---
+
+## 📋 Requirements
+
+### Backend
+- **Python 3.11**
+- **Key dependencies** (all included in `pyproject.toml`):
+  - FastAPI 0.115.8
+  - MLflow 2.20.1
+  - uvicorn 0.34.0
+  - python-multipart 0.0.20
+
+### Frontend
+- **Node.js 22.13.1**
+- **npm 10.9.2**
+- **Vue.js 3.5.13**
+
+---
+
+## 🔧 Detailed Setup
+
+### MLflow Configuration
+
+The MLflow server needs to be running before starting the application:
+
+```bash
+mlflow server --host 127.0.0.1 --port 4800
 ```
 
-## Integrate with your tools
+Configuration in `config.py`:
+```python
+MLflow_URI = "http://127.0.0.1:4800"
+MODEL_URI_1 = "models:/ChampionModel@expert_score_champion"
+```
 
-- [ ] [Set up project integrations](https://gitlab.lnu.se/1dt901/student/cidmv-3/4dt907-project-in-data-intensive-systems/-/settings/integrations)
+### Backend Setup
 
-## Collaborate with your team
+1. **Create and activate virtual environment:**
+   ```bash
+   cd backend
+   python -m venv venv
+   source venv/bin/activate  # Windows: venv\Scripts\activate
+   ```
+2. **Install dependencies:**
+   ```bash
+   pip install ".[dev]"
+   ```
+3. **Start the FastAPI server:**
+   ```bash
+   uvicorn main:app --host 0.0.0.0 --port 500
+   ```
+   or run `src/app.py`
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Frontend Setup
 
-## Test and Deploy
+1. **Install dependencies:**
+   ```bash
+   cd frontend
+   npm install
+   ```
+2. **Start development server:**
+   ```bash
+   npm run preview
+   ```
 
-Use the built-in continuous integration in GitLab.
+### Jupyter Notebook Integration
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Set MLflow tracking URI in your notebooks:
+```python
+import mlflow
+mlflow.set_tracking_uri("http://127.0.0.1:4800")
+```
 
-***
+---
 
-# Editing this README
+## 🔍 Verification
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. **MLflow UI** should be accessible at `http://127.0.0.1:4800`
+2. **Backend API** should be accessible at `http://localhost:5000`
+3. **Frontend** should be accessible at `http://localhost:4173`
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## 🛠 Troubleshooting
 
-## Name
-Choose a self-explaining name for your project.
+### Common Issues
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+1. **Port Conflicts**
+   - Ensure ports **4800, 5000,** and **4173** are available.
+   - Check for other services using these ports.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+2. **MLflow Connection Issues**
+   - Verify the MLflow server is running.
+   - Check URI configuration in `config.py`.
+   - Ensure consistent URIs across all components.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+3. **Backend Issues**
+   - Verify all dependencies are installed.
+   - Check Python version compatibility.
+   - Ensure the virtual environment is activated.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+4. **Frontend Issues**
+   - Clear npm cache if needed:
+     ```bash
+     npm cache clean --force
+     rm -rf node_modules
+     npm install
+     ```
+   - Check URI configuration in `config.js`.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+---
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## 📝 Development Notes
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- **MLflow Server:** Must remain running during development.
+- **Backend Dependency:** Ensure the virtual environment is activated before running commands.
+- **Frontend:** If issues arise, clear the npm cache or reinstall dependencies.
+- For additional details on coding standards, linters and development workflow, please check our GitLab Wiki:  
+  [Design-and-Coding-Rules-Summary](https://gitlab.lnu.se/fe222rh/Project_in_data_intensive/-/wikis/home)
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## 🤝 Contributing
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+*For detailed guidelines on commit message conventions, branch naming, and versioning, please refer to our GitLab Wiki:  
+[Design-and-Coding-Rules-Summary](https://gitlab.lnu.se/fe222rh/Project_in_data_intensive/-/wikis/home)*
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+---
