@@ -16,7 +16,7 @@ class RegressionController:
         self.router = APIRouter(prefix="/api/v1/expert-score")
         self.router.add_api_route("/predict", self.predict_expert_score, methods=["POST"])
 
-    async def predict_expert_score(self, file: UploadFile = None) -> dict[str, Any]:
+    async def predict_expert_score(self, file: UploadFile | None = None) -> dict[str, Any]:
         if file is None:
             raise HTTPException(status_code=400, detail="No file provided")
         try:

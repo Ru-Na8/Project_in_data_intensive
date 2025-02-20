@@ -3,43 +3,105 @@ image: python:3.13.2
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
   NODE_VERSION: "20"
+  VENV_DIR: "$CI_PROJECT_DIR/backend/.venv"  # Path to the virtual environment
 
 cache:
+  key: "$CI_COMMIT_REF_SLUG"
   paths:
-    - .pip-cache/
-    - frontend/node_modules/
+    - $VENV_DIR/lib/python3.13/site-packages/  # Cache Python dependencies
+    - frontend/node_modules/  # Cache Node.js dependencies
 
 stages:
   - setup
+  - lint
+  - test
   - build
   - deploy
 
-install-dependencies:
+install-backend-dependencies:
   stage: setup
   script:
-    # Install Python dependencies
+    # Set up Python virtual environment
+    - python -m venv $VENV_DIR
+    - source $VENV_DIR/bin/activate
+    # Install Python dependencies from pyproject.toml
     - python -m pip install --upgrade pip
-    - pip install -r backend/requirements.txt
+    - cd backend
+    - pip install ".[dev]"  # Install main and dev dependencies
     - pip install pip-audit
     - pip-audit
-    # Install Node.js and npm
-    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
-    - apt-get install -y nodejs
-    # Install frontend dependencies
-    - cd frontend && npm install
-    - npm audit --audit-level=high || echo "Security issues detected"
-
   artifacts:
     paths:
+      - $VENV_DIR/
       - backend/
+    expire_in: 1 hour
+
+install-frontend-dependencies:
+  stage: setup
+  script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Install frontend dependencies
+    - cd frontend
+    - npm install
+    - npm audit --audit-level=high || echo "Security issues detected"
+  artifacts:
+    paths:
       - frontend/
     expire_in: 1 hour
+
+backend-lint:
+  stage: lint
+  script:
+    - source $VENV_DIR/bin/activate
+    - cd backend
+    - ruff check src --fix  # Linting with auto-fix
+    - mypy src  # Type checking
+  dependencies:
+    - install-backend-dependencies
+
+frontend-lint:
+  stage: lint
+  script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Run linting commands
+    - cd frontend
+    - npm run lint:fix
+    - npm run format
+  dependencies:
+    - install-frontend-dependencies
+
+backend-test:
+  stage: test
+  script:
+    - source $VENV_DIR/bin/activate
+    - cd backend
+    - pytest src/tests
+  dependencies:
+    - install-backend-dependencies
+
+frontend-test:
+  stage: test
+  script:
+    # Install Node.js and npm
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
+    # Run frontend tests
+    - cd frontend
+    - npm run test:unit
+  dependencies:
+    - install-frontend-dependencies
 
 build-frontend:
   stage: build
   script:
+    # Install Node.js and npm
     - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
-    - apt-get install -y nodejs
+    - apt-get update && apt-get install -y nodejs
+    # Build frontend
     - cd frontend
     - npm run build
   artifacts:
@@ -47,15 +109,19 @@ build-frontend:
       - frontend/dist/
     expire_in: 1 hour
   dependencies:
-    - install-dependencies
+    - install-frontend-dependencies
 
 deploy:
   stage: deploy
   script:
+    # Install Node.js and npm for frontend preview
+    - curl -sL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -
+    - apt-get update && apt-get install -y nodejs
     # Start MLflow server
     - mlflow server --port 4800 --daemon
     # Start backend
-    - python backend/app.py &
+    - source $VENV_DIR/bin/activate
+    - cd backend && python app.py &
     # Start frontend
     - cd frontend && npm run preview
   environment:

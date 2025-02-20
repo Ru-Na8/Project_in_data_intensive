@@ -16,7 +16,7 @@ class ClassificationController:
         self.router = APIRouter(prefix="/api/v1/weakest-link")
         self.router.add_api_route("/predict", self.predict_weakest_link, methods=["POST"])
 
-    async def predict_weakest_link(self, file: UploadFile = None) -> dict[str, Any]:
+    async def predict_weakest_link(self, file: UploadFile | None = None) -> dict[str, Any]:
         if file is None:
             raise HTTPException(status_code=400, detail="No file provided")
         try:

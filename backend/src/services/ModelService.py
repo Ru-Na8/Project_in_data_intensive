@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 import mlflow
 import mlflow.pyfunc
@@ -18,13 +19,13 @@ class ModelService:
 
             mlflow.set_tracking_uri(mlflow_uri)
             self.model_uri = model_uri
-            self.loaded_model: mlflow.pyfunc.PyFuncModel | None = None
+            self.loaded_model: mlflow.pyfunc.PyFuncModel | None = None  # type: ignore
             logger.info(f"{service_name} Initialization successful")
         except Exception as e:
             logger.error(f"Error Initializing {service_name}: {str(e)}", exc_info=True)
             raise
 
-    def __load_model(self) -> mlflow.pyfunc.PyFuncModel:
+    def __load_model(self) -> "mlflow.pyfunc.PyFuncModel":  # type: ignore
         if self.loaded_model:
             return self.loaded_model
 
@@ -36,7 +37,7 @@ class ModelService:
             logger.error(f"Error loading Model: {str(e)}", exc_info=True)
             raise
 
-    def get_prediction(self, input_data: pd.DataFrame | np.ndarray) -> list:
+    def get_prediction(self, input_data: pd.DataFrame | np.ndarray[Any, Any]) -> Any:
         model = self.__load_model()
         try:
             prediction = model.predict(input_data)
