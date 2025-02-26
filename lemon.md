@@ -75,10 +75,11 @@ ensemble_methods = {
 
 ## Results
 
+### Classification 
 Multiple combinations of feature engineering and ensemble methods were evaluated.
 
 **Best Performer: Polynomial Selected Features + Stacking Ensemble**
-- Accuracy: 0.7713 (±0.0108)
+- Accuracy: 0.7763 (±0.0108)
 - Precision: 0.7923 (±0.0112)
 - Recall: 0.7713 (±0.0108)
 - F1 Score: 0.7694 (±0.0107)
@@ -106,6 +107,10 @@ RightAsymmetricalWeightShift       0.00      0.00      0.00         4
                    macro avg       0.43      0.41      0.41       421
                 weighted avg       0.60      0.63      0.61       421
 ```
+### Regression 
+R²: 0.7625
+RMSE: 0.1191
+MAE: 0.0865
 
 ### 6. Test Coverage
 ![Screenshot_7.png](reports/img/Screenshot_7.png)
