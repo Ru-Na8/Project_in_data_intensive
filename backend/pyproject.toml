@@ -30,6 +30,7 @@ dev = [
     "pytest==8.3.4",
     "pytest-html==4.1.1",
     "pytest-asyncio==0.25.3",
+    "pytest-cov==6.0.0",
 ]
 
 [tool.ruff]
@@ -87,4 +88,4 @@ exclude = [
 
 [tool.pytest.ini_options]
 python_files = ["test*.py", "Test*.py"]
-addopts = "--html=report.html --self-contained-html"
+addopts = "--cov=src --cov-report=html --cov-report=term --html=report.html --self-contained-html"
