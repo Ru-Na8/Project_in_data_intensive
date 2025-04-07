@@ -5,11 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import config
 from controllers.ClassificationController import ClassificationController
+from controllers.PoseController import PoseController
 from controllers.RegressionController import RegressionController
 from services.ClassificationService import ClassificationService
 from services.LinearRegressionService import LinearRegressionService
-from controllers.PoseController import PoseController
-
 
 logging.basicConfig(
     level=logging.INFO,

@@ -1,11 +1,12 @@
 from pydantic import BaseModel
 
+
 class Keypoint(BaseModel):
     x: float
     y: float
     score: float
-    name: str 
+    name: str
 
 class PoseDataCreate(BaseModel):
     timestamp: int
-    keypoints: list[Keypoint]  
+    keypoints: list[Keypoint]
