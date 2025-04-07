@@ -8,6 +8,8 @@ from controllers.ClassificationController import ClassificationController
 from controllers.RegressionController import RegressionController
 from services.ClassificationService import ClassificationService
 from services.LinearRegressionService import LinearRegressionService
+from controllers.PoseController import PoseController
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,9 +45,13 @@ try:
     )
     classification_controller = ClassificationController(classification_service)
 
+    pose_controller = PoseController()
+
     app.include_router(regression_controller.router)
     app.include_router(classification_controller.router)
+    app.include_router(pose_controller.router)
     logger.info("Routers initialized successfully")
+
 
 except Exception as e:
     logger.critical(f"Failed to initialize application: {str(e)}", exc_info=True)

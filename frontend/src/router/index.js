@@ -18,6 +18,11 @@ const router = createRouter({
       name: 'weakestLink',
       component: () => import('@/views/WeakestLink.vue'),
     },
+    {
+      path: '/pose-capture',
+      name: 'poseCapture',
+      component: () => import('@/views/PoseCapture.vue'),
+    },
   ],
 })
 

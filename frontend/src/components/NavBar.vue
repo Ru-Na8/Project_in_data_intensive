@@ -18,6 +18,13 @@
       >
         Weakest Link
       </router-link>
+      <router-link
+        :to="{ name: 'poseCapture' }"
+        :class="{ active: view === 'PoseCapture' }"
+        data-testid="pose-capture-link"
+      >
+        Pose Capture
+      </router-link>
     </div>
   </nav>
 </template>
@@ -31,7 +38,6 @@ export default {
   },
   methods: {
     toggleView() {
-      // Switch between ExpertScore and WeakestLink on click
       this.view = this.view === 'ExpertScore' ? 'WeakestLink' : 'ExpertScore'
     },
   },
@@ -43,8 +49,8 @@ export default {
   background-color: #fafafc;
   display: flex;
   justify-content: space-between;
-  padding-right: 230px;
-  padding-left: 230px;
+  padding-right: 460px;
+  padding-left: 250px;
   align-items: center;
   height: 100%;
 }
@@ -56,7 +62,7 @@ export default {
 
 .navbar__links {
   display: flex;
-  gap: 88px;
+  gap: 90px;
 }
 
 .navbar__links a {
