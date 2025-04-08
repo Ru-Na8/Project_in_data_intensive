@@ -1,136 +1,260 @@
 <template>
   <div class="pose-capture-container">
     <h1>Pose Capture</h1>
-    <div class="video-wrapper">
-      <video ref="videoElement" class="video-feed" autoplay muted></video>
-      <canvas ref="canvasElement" class="pose-overlay"></canvas>
+
+    <!-- Video Upload -->
+    <div class="video-upload-wrapper">
+      <input type="file" accept="video/*" @change="handleVideoUpload" hidden ref="fileInput">
+      <button @click="$refs.fileInput.click()" class="upload-button">
+        Choose Video File
+      </button>
+
+      <div v-if="uploadedVideo" class="video-preview">
+        <video ref="uploadedVideoElement" controls class="uploaded-video"></video>
+        <canvas ref="uploadedCanvas" class="pose-overlay"></canvas>
+      </div>
     </div>
+
+    <!-- Controls -->
     <div class="controls">
-      <button @click="startCapture" :disabled="isCapturing">Start Capture</button>
-      <button @click="stopCapture" :disabled="!isCapturing">Stop</button>
-      <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+      <button @click="processUploadedVideo" :disabled="!uploadedVideo || isProcessing">
+        {{ isProcessing ? 'Processing...' : 'Analyze Video' }}
+      </button>
+
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+        <button @click="errorMessage = null" class="close-error">×</button>
+      </div>
+      <div v-if="progress" class="progress-bar">
+        <div class="progress" :style="{ width: progress + '%' }"></div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onBeforeUnmount } from 'vue'
+import { ref, onBeforeUnmount, onMounted, nextTick } from 'vue'
 import * as tf from '@tensorflow/tfjs'
 import * as poseDetection from '@tensorflow-models/pose-detection'
 import apiClient from '../services/apiClient.js'
 import config from '../config.js'
 
-const KEYPOINT_NAMES = [
-  'nose',
-  'left_eye',
-  'right_eye',
-  'left_ear',
-  'right_ear',
-  'left_shoulder',
-  'right_shoulder',
-  'left_elbow',
-  'right_elbow',
-  'left_wrist',
-  'right_wrist',
-  'left_hip',
-  'right_hip',
-  'left_knee',
-  'right_knee',
-  'left_ankle',
-  'right_ankle'
-]
 
-const THROTTLE_TIME = 500 // 500ms between sends
-let lastSent = 0
-
-const videoElement = ref(null)
-const canvasElement = ref(null)
-const isCapturing = ref(false)
+const uploadedVideo = ref(null)
+const isProcessing = ref(false)
+const progress = ref(0)
+const uploadedVideoElement = ref(null)
+const uploadedCanvas = ref(null)
 const errorMessage = ref(null)
+const fileInput = ref(null)
 let detector = null
-let animationFrameId = null
+let uploadFrameNumber = 0
+let resizeObserver = null
 
-// Initialize MoveNet detector
+// Initialize the MoveNet pose detector
+
 const initializeDetector = async () => {
-  try {
+  if (!detector) {
     await tf.ready()
     detector = await poseDetection.createDetector(
       poseDetection.SupportedModels.MoveNet,
-      {
-        modelType: poseDetection.movenet.modelType.SINGLEPOSE_THUNDER,
-      }
+      { modelType: poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
     )
-  } catch (error) {
-    handleError('Failed to initialize pose detector', error)
   }
 }
 
-// Setup camera stream
-const setupCamera = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: 720, height: 405 },
-      aspectRatio: { ideal: 16/9 }
-
-    })
-    videoElement.value.srcObject = stream
-    await new Promise((resolve) => {
-      videoElement.value.onloadedmetadata = () => resolve()
-    })
-    setupCanvas()
-  } catch (error) {
-    handleError('Camera access denied', error)
+const handleVideoUpload = async (event) => {
+  if (uploadedVideo.value) {
+    URL.revokeObjectURL(uploadedVideo.value)
+    uploadedVideo.value = null
   }
-}
+  errorMessage.value = null
 
-const setupCanvas = () => {
-  const canvas = canvasElement.value
-  canvas.width = videoElement.value.videoWidth
-  canvas.height = videoElement.value.videoHeight
-}
+  const file = event.target.files[0]
+  if (!file) {
+    handleError('No file selected', new Error('Please choose a video file'))
+    return
+  }
 
-// Main detection loop
-const detectPose = async () => {
-  if (!detector || !isCapturing.value) return
+  const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov', '.avi', '.mkv']
+  const isVideo = file.type.startsWith('video/') ||
+                  videoExtensions.some(ext => file.name.toLowerCase().endsWith(ext))
+
+  if (!isVideo) {
+    handleError('Invalid file type', new Error('Please upload a video file'))
+    fileInput.value.value = '' // Clear invalid file
+    return
+  }
 
   try {
-    const poses = await detector.estimatePoses(videoElement.value)
-    drawSkeleton(poses)
-    await processKeypoints(poses)
-    animationFrameId = requestAnimationFrame(detectPose)
+    const url = URL.createObjectURL(file)
+    uploadedVideo.value = url
+
+    await nextTick()
+
+    const video = uploadedVideoElement.value
+    const canvas = uploadedCanvas.value
+
+    if (!video || !canvas) {
+      throw new Error('Video elements not found')
+    }
+
+    video.src = url
+    video.load()
+
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth
+        canvas.height = video.videoHeight
+        resizeObserver.observe(video)
+        resolve()
+      }
+      video.onerror = reject
+      setTimeout(() => reject(new Error('Video loading timed out')), 10000)
+    })
   } catch (error) {
-    handleError('Pose detection failed', error)
+    handleError('Video upload failed', error)
+    fileInput.value.value = '' // Clear on error
+    clearUpload()
   }
 }
 
-// Drawing utilities
+// Process the uploaded video frame by frame
+const processUploadedVideo = async () => {
+  if (!uploadedVideo.value) return
+
+  isProcessing.value = true
+  progress.value = 0
+  uploadFrameNumber = 0
+
+  try {
+    await initializeDetector()
+    const video = uploadedVideoElement.value
+    video.currentTime = 0
+
+    const frameInterval = 1000 / 30 // 30fps
+    let lastProcessed = 0
+
+    const processFrame = async (timestamp) => {
+      if (!isProcessing.value || video.ended) {
+        isProcessing.value = false
+        return
+      }
+      // Throttle processing to ~30fps
+      if (timestamp - lastProcessed >= frameInterval) {
+        // Detect poses in current video frame
+        const poses = await detector.estimatePoses(video)
+        await processVideoFrame(poses)
+        drawSkeleton(poses)
+        lastProcessed = timestamp
+        progress.value = (video.currentTime / video.duration) * 100
+      }
+
+      requestAnimationFrame(processFrame)
+    }
+
+    await video.play()
+    requestAnimationFrame(processFrame)
+  } catch (error) {
+    handleError('Video processing failed', error)
+    isProcessing.value = false
+  }
+}
+
+// Process individual video frame and send data to API
+const processVideoFrame = async (poses) => {
+  if (poses.length === 0) return
+
+  // Normalize coordinates to canvas dimensions (0-1 range)
+  const canvas = uploadedCanvas.value
+  const keypoints = poses[0].keypoints
+  const frameData = {
+    FrameNo: uploadFrameNumber++,
+    nose_x: keypoints[0].x / canvas.width,
+    nose_y: keypoints[0].y / canvas.height,
+    nose_score: keypoints[0].score,
+    left_eye_x: keypoints[1].x / canvas.width,
+    left_eye_y: keypoints[1].y / canvas.height,
+    left_eye_score: keypoints[1].score,
+    right_eye_x: keypoints[2].x / canvas.width,
+    right_eye_y: keypoints[2].y / canvas.height,
+    right_eye_score: keypoints[2].score,
+    left_ear_x: keypoints[3].x / canvas.width,
+    left_ear_y: keypoints[3].y / canvas.height,
+    left_ear_score: keypoints[3].score,
+    right_ear_x: keypoints[4].x / canvas.width,
+    right_ear_y: keypoints[4].y / canvas.height,
+    right_ear_score: keypoints[4].score,
+    left_shoulder_x: keypoints[5].x / canvas.width,
+    left_shoulder_y: keypoints[5].y / canvas.height,
+    left_shoulder_score: keypoints[5].score,
+    right_shoulder_x: keypoints[6].x / canvas.width,
+    right_shoulder_y: keypoints[6].y / canvas.height,
+    right_shoulder_score: keypoints[6].score,
+    left_elbow_x: keypoints[7].x / canvas.width,
+    left_elbow_y: keypoints[7].y / canvas.height,
+    left_elbow_score: keypoints[7].score,
+    right_elbow_x: keypoints[8].x / canvas.width,
+    right_elbow_y: keypoints[8].y / canvas.height,
+    right_elbow_score: keypoints[8].score,
+    left_wrist_x: keypoints[9].x / canvas.width,
+    left_wrist_y: keypoints[9].y / canvas.height,
+    left_wrist_score: keypoints[9].score,
+    right_wrist_x: keypoints[10].x / canvas.width,
+    right_wrist_y: keypoints[10].y / canvas.height,
+    right_wrist_score: keypoints[10].score,
+    left_hip_x: keypoints[11].x / canvas.width,
+    left_hip_y: keypoints[11].y / canvas.height,
+    left_hip_score: keypoints[11].score,
+    right_hip_x: keypoints[12].x / canvas.width,
+    right_hip_y: keypoints[12].y / canvas.height,
+    right_hip_score: keypoints[12].score,
+    left_knee_x: keypoints[13].x / canvas.width,
+    left_knee_y: keypoints[13].y / canvas.height,
+    left_knee_score: keypoints[13].score,
+    right_knee_x: keypoints[14].x / canvas.width,
+    right_knee_y: keypoints[14].y / canvas.height,
+    right_knee_score: keypoints[14].score,
+    left_ankle_x: keypoints[15].x / canvas.width,
+    left_ankle_y: keypoints[15].y / canvas.height,
+    left_ankle_score: keypoints[15].score,
+    right_ankle_x: keypoints[16].x / canvas.width,
+    right_ankle_y: keypoints[16].y / canvas.height,
+    right_ankle_score: keypoints[16].score
+  }
+
+  try {
+    await apiClient.post(config.VUE_APP_POSE_SAVE_KEYPOINTS, frameData)
+  } catch (error) {
+    handleError('Frame processing failed', error)
+  }
+}
+
 const drawSkeleton = (poses) => {
-  const ctx = canvasElement.value.getContext('2d')
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  const canvas = uploadedCanvas.value
+  if (!canvas) return
+
+  const ctx = canvas.getContext('2d')
+  const video = uploadedVideoElement.value
+  ctx.clearRect(0, 0, video.videoWidth, video.videoHeight)
 
   poses.forEach(pose => {
     pose.keypoints.forEach(kp => {
       if (kp.score > 0.3) {
-        drawKeypoint(ctx, kp)
+        ctx.beginPath()
+        ctx.arc(kp.x, kp.y, 5, 0, 2 * Math.PI)
+        ctx.fillStyle = '#FF0000'
+        ctx.fill()
       }
     })
     drawConnections(ctx, pose)
   })
 }
 
-const drawKeypoint = (ctx, keypoint) => {
-  ctx.beginPath()
-  ctx.arc(keypoint.x, keypoint.y, 5, 0, 2 * Math.PI)
-  ctx.fillStyle = '#FF0000'
-  ctx.fill()
-}
-
 const drawConnections = (ctx, pose) => {
   const CONNECTIONS = [
-    [0, 1], [0, 2], [1, 3], [2, 4],
-    [5, 6], [5, 11], [6, 12], [11, 12],
-    [5, 7], [7, 9], [6, 8], [8, 10],
-    [11, 13], [13, 15], [12, 14], [14, 16]
+    [0,1], [0,2], [1,3], [2,4], [5,6], [5,11], [6,12], [11,12],
+    [5,7], [7,9], [6,8], [8,10], [11,13], [13,15], [12,14], [14,16]
   ]
 
   ctx.lineWidth = 2
@@ -139,7 +263,7 @@ const drawConnections = (ctx, pose) => {
   CONNECTIONS.forEach(([i, j]) => {
     const kp1 = pose.keypoints[i]
     const kp2 = pose.keypoints[j]
-    if (kp1.score > 0.3 && kp2.score > 0.3) {
+    if (kp1?.score > 0.3 && kp2?.score > 0.3) {
       ctx.beginPath()
       ctx.moveTo(kp1.x, kp1.y)
       ctx.lineTo(kp2.x, kp2.y)
@@ -148,60 +272,67 @@ const drawConnections = (ctx, pose) => {
   })
 }
 
-// Process and send keypoints
-const processKeypoints = async (poses) => {
-  if (poses.length === 0) return
+const clearUpload = () => {
+  if (fileInput.value) {
+    fileInput.value.value = ''
+  }
 
-  const now = Date.now()
-  if (now - lastSent < THROTTLE_TIME) return
+  if (uploadedVideo.value) {
+    URL.revokeObjectURL(uploadedVideo.value)
+  }
 
-  const keypoints = poses[0].keypoints.map((kp, index) => ({
-    x: kp.x / canvasElement.value.width,
-    y: kp.y / canvasElement.value.height,
-    score: kp.score,
-    name: KEYPOINT_NAMES[index]
-  }))
+  uploadedVideo.value = null
+  isProcessing.value = false
+  progress.value = 0
+  uploadFrameNumber = 0
+  errorMessage.value = null
 
-  try {
-    await apiClient.post(config.VUE_APP_POSE_SAVE_KEYPOINTS, {
-      timestamp: now,
-      keypoints
-    })
-    lastSent = now
-  } catch (error) {
-    handleError('Failed to save keypoints', error)
+  const video = uploadedVideoElement.value
+  if (video) {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
+
+  const canvas = uploadedCanvas.value
+  if (canvas) {
+    const ctx = canvas.getContext('2d')
+    ctx?.clearRect(0, 0, canvas.width, canvas.height)
+    canvas.width = 0
+    canvas.height = 0
+  }
+
+  if (fileInput.value) {
+    fileInput.value.value = ''
   }
 }
 
-// Control handlers
-const startCapture = async () => {
-  try {
-    if (!detector) await initializeDetector()
-    if (!videoElement.value.srcObject) await setupCamera()
-    isCapturing.value = true
-    detectPose()
-  } catch (error) {
-    handleError('Failed to start capture', error)
-  }
-}
-
-const stopCapture = () => {
-  isCapturing.value = false
-  if (animationFrameId) cancelAnimationFrame(animationFrameId)
-}
-
-// Error handling
 const handleError = (message, error) => {
   console.error(message, error)
   errorMessage.value = `${message}: ${error.message}`
-  stopCapture()
+  isProcessing.value = false
+  setTimeout(() => {
+    errorMessage.value = null
+  }, 5000)
 }
 
-// Cleanup
+onMounted(() => {
+  resizeObserver = new ResizeObserver(entries => {
+    const canvas = uploadedCanvas.value
+    const video = uploadedVideoElement.value
+    if (canvas && video) {
+      canvas.style.width = video.offsetWidth + 'px'
+      canvas.style.height = video.offsetHeight + 'px'
+    }
+  })
+})
+
 onBeforeUnmount(() => {
-  stopCapture()
-  if (videoElement.value.srcObject) {
-    videoElement.value.srcObject.getTracks().forEach(track => track.stop())
+  clearUpload()
+  if (detector) detector.dispose()
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
   }
 })
 </script>
@@ -209,52 +340,111 @@ onBeforeUnmount(() => {
 <style scoped>
 .pose-capture-container {
   padding: 2rem;
-  max-width: 800px;
+  max-width: 1000px;
   margin: 0 auto;
 }
 
-.video-wrapper {
-  position: relative;
-  width: 640px;
-  height: 480px;
-  margin: 1rem auto;
+.video-upload-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
 }
 
-.video-feed {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-.pose-overlay {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-}
-
-.controls {
-  margin-top: 1rem;
-  text-align: center;
-}
-
-button {
-  margin: 0 0.5rem;
-  padding: 0.5rem 1rem;
-  background: #007bff;
+.upload-button {
+  padding: 0.75rem 1.5rem;
+  background: #0071e3;
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-button:disabled {
-  background: #6c757d;
-  cursor: not-allowed;
+.upload-button:hover {
+  background: #0063cc;
+}
+
+.controls {
+  margin-top: 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  border: none;
 }
 
 .error-message {
   color: #dc3545;
   margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  background: #f8d7da;
+  border-radius: 4px;
+  position: relative;
+  padding-right: 2rem;
+}
+
+.close-error {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 0.5rem;
+}
+
+.progress-bar {
+  width: 100%;
+  max-width: 500px;
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  margin: 1rem auto;
+}
+
+.progress {
+  height: 100%;
+  background: #0071e3;
+  transition: width 0.3s ease;
+}
+
+.video-preview {
+  position: relative;
+  width: 100%;
+  max-width: 1280px;
+  display: inline-block;
+  line-height: 0;
+}
+
+.uploaded-video {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.pose-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 768px) {
+  .pose-capture-container {
+    padding: 1rem;
+  }
+
+  .upload-button {
+    width: 100%;
+    padding: 1rem;
+  }
 }
 </style>

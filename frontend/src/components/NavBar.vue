@@ -56,7 +56,7 @@ export default {
 }
 
 .navbar__logo {
-  height: 40px;
+  height: 50px;
   width: auto;
 }
 

@@ -20,7 +20,7 @@ class PoseController:
 
     async def save_pose_keypoints(self, pose_data: PoseDataCreate) -> dict[str, Any]:
         try:
-            logger.info(f"Received pose data at {pose_data.timestamp}")
+            logger.info(f"Received pose data at {pose_data.FrameNo}")
             result = await self.pose_service.save_keypoints(pose_data.model_dump()
 )
             return {"status": "success", **result}
