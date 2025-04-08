@@ -1,6 +1,12 @@
 <template>
   <div class="pose-capture-container">
-    <h1>Pose Capture</h1>
+
+    <div class="title-header">
+      <h1>Pose Capture</h1>
+      <img src="/video-upload.png" alt="video-upload icon" class="title-icon" />
+  </div>
+
+
 
     <!-- Video Upload -->
     <div class="video-upload-wrapper">
@@ -17,9 +23,11 @@
 
     <!-- Controls -->
     <div class="controls">
-      <button @click="processUploadedVideo" :disabled="!uploadedVideo || isProcessing">
-        {{ isProcessing ? 'Processing...' : 'Analyze Video' }}
-      </button>
+      <button v-if="uploadedVideo" @click="processUploadedVideo"
+      :disabled="isProcessing">
+  {{ isProcessing ? 'Processing...' : 'Analyze Video' }}
+</button>
+
 
       <div v-if="errorMessage" class="error-message">
         {{ errorMessage }}
@@ -317,7 +325,7 @@ const handleError = (message, error) => {
 }
 
 onMounted(() => {
-  resizeObserver = new ResizeObserver(entries => {
+  resizeObserver = new ResizeObserver(() => {
     const canvas = uploadedCanvas.value
     const video = uploadedVideoElement.value
     if (canvas && video) {
@@ -367,12 +375,11 @@ onBeforeUnmount(() => {
 }
 
 .controls {
-  margin-top: 2rem;
+  margin-top: 1rem;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
   border: none;
 }
 
@@ -435,6 +442,20 @@ onBeforeUnmount(() => {
   pointer-events: none;
   width: 100%;
   height: 100%;
+}
+
+.title-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.title-icon {
+  width: 5%;
+  height: auto;
+  object-fit: contain;
 }
 
 @media (max-width: 768px) {
