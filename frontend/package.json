@@ -18,7 +18,9 @@
     "axios": "^1.7.9",
     "pinia": "^2.3.1",
     "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "@tensorflow/tfjs": "^4.13.0",
+    "@tensorflow-models/pose-detection": "^1.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
@@ -37,7 +39,9 @@
     "prettier": "^3.4.2",
     "vite": "^6.0.11",
     "vite-plugin-vue-devtools": "^7.7.0",
-    "vitest": "^3.0.2"
+    "vitest": "^3.0.2",
+    "@tensorflow/tfjs": "^4.13.0",
+    "@tensorflow-models/pose-detection": "^1.0.0"
   },
   "description": "This template should help get you started developing with Vue 3 in Vite.",
   "main": "eslint.config.js",

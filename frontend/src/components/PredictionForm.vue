@@ -1,8 +1,11 @@
 <template>
   <div class="container">
     <section :id="sectionId">
-      <img :src="iconSrc" :alt="iconAlt" class="icon" />
-      <h2>{{ title }}</h2>
+      <div class="title-row">
+          <h2>{{ title }}</h2>
+          <img :src="iconSrc" :alt="iconAlt" class="icon" />
+      </div>
+
       <form @submit.prevent="submitFile" class="prediction-form">
         <div class="file-input">
           <label for="csv-input">Upload CSV File:</label>
@@ -54,7 +57,7 @@ export default {
       predictions: [],
       errorMessage: '',
       errorTitle: '',
-      errorDetails: [], // Now initialized as array
+      errorDetails: [],
       showFeatureError: false,
       isNetworkError: false,
     }
@@ -149,9 +152,21 @@ h2 {
 }
 
 .icon {
-  width: 50px;
+  width: 5%;
   height: auto;
   margin-right: 8px;
+}
+
+.title-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.title-row h2 {
+  margin: 0;
 }
 
 label {
