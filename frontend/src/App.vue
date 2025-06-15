@@ -1,10 +1,8 @@
 <template>
-  <body>
-    <div id="app">
-      <NavBar />
-      <router-view />
-    </div>
-  </body>
+  <div id="app">
+    <NavBar />
+    <router-view />
+  </div>
 </template>
 
 <script>
@@ -15,13 +13,25 @@ export default {
   components: {
     NavBar,
   },
+  mounted() {
+    const link = document.querySelector("link[rel~='icon']") || document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/png';
+    link.href = '/logo.png';
+    document.head.appendChild(link);
+
+    // Optional: Set page title
+    document.title = 'Squat Form Analyzer';
+  }
 }
 </script>
 
 <style>
 body {
   background-color: #fafafc;
+
 }
+
 #app {
   font-family:
     SF Pro Display,

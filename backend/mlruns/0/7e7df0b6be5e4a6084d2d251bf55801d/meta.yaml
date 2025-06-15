@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/0/7e7df0b6be5e4a6084d2d251bf55801d/artifacts
+end_time: 1748939629787
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 7e7df0b6be5e4a6084d2d251bf55801d
+run_name: log_pose_depth_estimator
+run_uuid: 7e7df0b6be5e4a6084d2d251bf55801d
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1748939622688
+status: 3
+tags: []
+user_id: root

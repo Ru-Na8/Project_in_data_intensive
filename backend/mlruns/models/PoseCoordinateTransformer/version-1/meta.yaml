@@ -1,0 +1,14 @@
+aliases: []
+creation_timestamp: 1748939622658
+current_stage: None
+description: ''
+last_updated_timestamp: 1748939622658
+name: PoseCoordinateTransformer
+run_id: b32121351a6446d3b3394870d288dd91
+run_link: ''
+source: mlflow-artifacts:/0/b32121351a6446d3b3394870d288dd91/artifacts/model
+status: READY
+status_message: null
+storage_location: mlflow-artifacts:/0/b32121351a6446d3b3394870d288dd91/artifacts/model
+user_id: null
+version: 1

@@ -1,0 +1,14 @@
+aliases: []
+creation_timestamp: 1748939655335
+current_stage: None
+description: ''
+last_updated_timestamp: 1748939655335
+name: SquatFormClassifier
+run_id: 841679b65e144e1bad99f42274d36de5
+run_link: ''
+source: mlflow-artifacts:/0/841679b65e144e1bad99f42274d36de5/artifacts/model
+status: READY
+status_message: null
+storage_location: mlflow-artifacts:/0/841679b65e144e1bad99f42274d36de5/artifacts/model
+user_id: null
+version: 1

@@ -7,8 +7,6 @@ share
 .idea
 venv
 .venv
-mlartifacts
-mlruns
 Scripts
 etc
 *.egg-info/

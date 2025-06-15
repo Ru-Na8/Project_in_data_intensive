@@ -1,0 +1,14 @@
+aliases: []
+creation_timestamp: 1748939629781
+current_stage: None
+description: ''
+last_updated_timestamp: 1748939629781
+name: PoseDepthEstimator
+run_id: 7e7df0b6be5e4a6084d2d251bf55801d
+run_link: ''
+source: mlflow-artifacts:/0/7e7df0b6be5e4a6084d2d251bf55801d/artifacts/model
+status: READY
+status_message: null
+storage_location: mlflow-artifacts:/0/7e7df0b6be5e4a6084d2d251bf55801d/artifacts/model
+user_id: null
+version: 1

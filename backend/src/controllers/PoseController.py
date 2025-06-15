@@ -2,14 +2,15 @@ import logging
 from typing import Any, Dict
 
 from fastapi import APIRouter, HTTPException
-from services.PoseService import PoseService
+from services.PoseOrchestratorService import PoseOrchestratorService
 from schemas.pose import PoseDataCreate
 
 logger = logging.getLogger(__name__)
 
+
 class PoseController:
-    def __init__(self, pose_service: PoseService) -> None:
-        self.pose_service = pose_service
+    def __init__(self, pose_orchestrator_service: PoseOrchestratorService) -> None:
+        self.pose_orchestrator_service = pose_orchestrator_service
         self.router = APIRouter(prefix="/api/v1/pose")
 
         self.router.add_api_route(
@@ -31,7 +32,10 @@ class PoseController:
     ) -> Dict[str, Any]:
         try:
             logger.info(f"Received frame {pose_data.FrameNo} for session {session_id}")
-            result = await self.pose_service.save_keypoints(session_id, pose_data.model_dump())
+            result = await self.pose_orchestrator_service.save_keypoints(
+                session_id, 
+                pose_data.model_dump()
+            )
             return {"status": "success", **result}
         except HTTPException:
             raise
@@ -44,8 +48,8 @@ class PoseController:
         session_id: str
     ) -> Dict[str, Any]:
         try:
-            skeleton = await self.pose_service.get_skeleton(session_id)
-            return {"status": "success", "skeleton": skeleton}
+            skeleton_data = await self.pose_orchestrator_service.get_skeleton(session_id)
+            return {"status": "success", **skeleton_data}
         except HTTPException:
             raise
         except Exception as e:
