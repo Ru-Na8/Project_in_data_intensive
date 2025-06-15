@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/0/36b0f9eb279e4273bdece752b6bfa75c/artifacts
+end_time: 1748939646919
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 36b0f9eb279e4273bdece752b6bfa75c
+run_name: log_squat_performance_scorer
+run_uuid: 36b0f9eb279e4273bdece752b6bfa75c
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1748939638491
+status: 3
+tags: []
+user_id: root

@@ -1,0 +1,14 @@
+aliases: []
+creation_timestamp: 1748939646916
+current_stage: None
+description: ''
+last_updated_timestamp: 1748939646916
+name: SquatPerformanceScorer
+run_id: 36b0f9eb279e4273bdece752b6bfa75c
+run_link: ''
+source: mlflow-artifacts:/0/36b0f9eb279e4273bdece752b6bfa75c/artifacts/model
+status: READY
+status_message: null
+storage_location: mlflow-artifacts:/0/36b0f9eb279e4273bdece752b6bfa75c/artifacts/model
+user_id: null
+version: 1

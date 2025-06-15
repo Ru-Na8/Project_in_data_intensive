@@ -21,6 +21,9 @@ const router = createRouter({
     {
       path: '/pose-capture',
       name: 'poseCapture',
+      meta: {
+        title: 'Squat Analysis',
+      },
       component: () => import('@/views/PoseCapture.vue'),
     },
   ],

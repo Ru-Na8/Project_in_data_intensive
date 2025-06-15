@@ -1,0 +1,15 @@
+artifact_uri: mlflow-artifacts:/0/4159924341cb4d478a9e89852ed8bbde/artifacts
+end_time: 1748939638110
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 4159924341cb4d478a9e89852ed8bbde
+run_name: log_squat_sequence_detector
+run_uuid: 4159924341cb4d478a9e89852ed8bbde
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1748939630540
+status: 3
+tags: []
+user_id: root

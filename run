@@ -1,6 +1,18 @@
-#! /bin/zsh
+#!/bin/zsh
 
+cd backend
+bin/pip install -t requirement.txt &
 bin/mlflow server --port 4800 &
 
-bin/python3 backend/src/app.py &
+# Wait for MLflow to respond to HTTP requests
+while ! curl -s http://localhost:4800 > /dev/null; do
+  echo "Waiting for MLflow to start..."
+  sleep 3
+done
+echo "MLflow is ready!"
 
+bin/python3 src/app.py &
+
+cd ../frontend
+npm install &
+npm run dev

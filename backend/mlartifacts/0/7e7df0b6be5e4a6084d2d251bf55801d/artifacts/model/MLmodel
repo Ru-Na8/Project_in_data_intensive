@@ -1,0 +1,19 @@
+artifact_path: model
+flavors:
+  keras:
+    data: data
+    keras_backend: tensorflow
+    keras_version: 3.8.0
+    save_exported_model: false
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.keras
+    python_version: 3.11.12
+mlflow_version: 2.22.0
+model_size_bytes: 113364
+model_uuid: 9584497d68f14265a4a53303755439f5
+prompts: null
+run_id: 7e7df0b6be5e4a6084d2d251bf55801d
+utc_time_created: '2025-06-03 08:33:42.697391'

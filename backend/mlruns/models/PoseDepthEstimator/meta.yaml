@@ -1,0 +1,6 @@
+aliases:
+  depth_estimator_champion: '1'
+creation_timestamp: 1748939629766
+description: ''
+last_updated_timestamp: 1748939629814
+name: PoseDepthEstimator
